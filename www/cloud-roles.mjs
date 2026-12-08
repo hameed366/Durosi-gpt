@@ -1,5 +1,5 @@
 // Presentation only. Never authorize server operations using client-side checks.
-const roles=Object.freeze({super_admin:'المدير العام',teacher:'المعلم',student:'الطالب',guardian:'ولي الأمر'});
+const roles=Object.freeze({super_admin:'المدير العام',teacher:'المعلم',student:'الطالب'});
 export function readRole(claims){
  const r=claims?.durusiRole;
  return typeof r==='string'&&Object.hasOwn(roles,r)?r:null;

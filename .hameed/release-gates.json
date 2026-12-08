@@ -6,7 +6,7 @@
       "id": "functions_math",
       "title": "Functions, account flows, math correctness",
       "status": "BLOCKED",
-      "detail": "Admin drafts and ordinary membership management implemented; real login, live rules, Auth CRUD and guardian linkage not verified.",
+      "detail": "Owner-approved three-role scope implemented. Live login, live rules, Auth CRUD and teacher-student assignment remain unverified or incomplete.",
       "evidence": []
     },
     {
@@ -48,7 +48,7 @@
       "id": "performance_security",
       "title": "Performance, security, privacy, offline",
       "status": "BLOCKED",
-      "detail": "Membership UI passed mocked browser CI, emulator compilation failed in run 48176053898; fixed malformed block; retest required. Dependency audit also reported vulnerabilities in the test toolchain. Live rules remain deny-all.",
+      "detail": "Three-role rules deny retired guardian claims and memberships. New emulator and browser tests pending; live rules unchanged; test-toolchain vulnerabilities still require review.",
       "evidence": []
     },
     {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'durusi-shell-v15-platform';
+const CACHE_NAME = 'durusi-shell-v16-platform';
 const APP_SHELL = [
   './', './index.html', './privacy.html', './manifest.json', './durusi-icon.svg',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png',

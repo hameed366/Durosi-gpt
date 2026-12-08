@@ -83,6 +83,8 @@ async def main():
       await pg.get_by_role('button',name='استعادة المسودة',exact=True).wait_for()
       assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
       await pg.locator('#member-uid').fill('student')
+      assert await pg.locator('#member-role option').count()==2
+      assert await pg.locator('#member-role option[value="guardian"]').count()==0
       await pg.locator('#member-role').select_option('student')
       await pg.locator('#member-confirm').check()
       await pg.locator('#member-save').click()

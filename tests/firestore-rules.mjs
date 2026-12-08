@@ -34,6 +34,7 @@ try{
  await assertFails(setDoc(membership(student),grant));
  await assertFails(setDoc(doc(owner,'durusiMembers','owner'),grant));
  await assertFails(setDoc(doc(owner,'durusiMembers','elevated'),{...grant,role:'super_admin'}));
+ await assertFails(setDoc(doc(owner,'durusiMembers','retired'),{...grant,role:'guardian'}));
  await assertFails(setDoc(doc(owner,'durusiMembers','unexpected'),{...grant,email:'fixture@example.invalid'}));
  await assertFails(setDoc(doc(owner,'durusiMembers','bad uid'),grant));
  await assertFails(setDoc(doc(owner,'durusiMembers','inactive'),{...grant,active:false}));
@@ -47,6 +48,7 @@ try{
   await assertFails(updateDoc(membership(d),{role:'teacher',updatedAt:serverTimestamp()}));
  }
  await assertFails(updateDoc(membership(owner),{role:'super_admin',updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(membership(owner),{role:'guardian',updatedAt:serverTimestamp()}));
  await assertFails(updateDoc(membership(owner),{createdBy:'student',updatedAt:serverTimestamp()}));
  await assertFails(deleteDoc(membership(owner)));
  await env.withSecurityRulesDisabled(async c=>setDoc(doc(c.firestore(),'durusiPilotProfiles','student'),{displayName:'Fixture'}));
@@ -61,5 +63,13 @@ try{
  for(const d of [other,teacher,guardian,owner,anon])await assertFails(getDoc(doc(d,'durusiPilotProfiles','student')));
  await assertFails(setDoc(doc(student,'durusiPilotProfiles','student'),{role:'super_admin'}));
  await assertFails(setDoc(doc(owner,'students','any'),{name:'Forbidden'}));
+ // Retired roles in existing records and claims must not authorize access.
+ await env.withSecurityRulesDisabled(async c=>{
+  const d=c.firestore();
+  await setDoc(doc(d,'durusiMembers','guardian'),{role:'guardian',active:true,createdBy:'owner',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  await setDoc(doc(d,'durusiPilotProfiles','guardian'),{displayName:'Retired fixture'});
+ });
+ await assertFails(getDoc(doc(guardian,'durusiPilotProfiles','guardian')));
+ await assertSucceeds(getDoc(doc(owner,'durusiMembers','guardian')));
  console.log('PASS: Firestore rule tests on local demo emulator only');
 }finally{await env.cleanup()}

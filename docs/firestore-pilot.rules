@@ -12,12 +12,12 @@ service cloud.firestore {
    return verified() && (owner() ||
     (exists(/databases/$(database)/documents/durusiMembers/$(request.auth.uid))
     && get(/databases/$(database)/documents/durusiMembers/$(request.auth.uid)).data.active == true
-    && get(/databases/$(database)/documents/durusiMembers/$(request.auth.uid)).data.role in ['teacher','student','guardian']));
+    && get(/databases/$(database)/documents/durusiMembers/$(request.auth.uid)).data.role in ['teacher','student']));
   }
   function validMember(d) {
    return d.keys().hasAll(['role','active','createdBy','createdAt','updatedAt'])
     && d.keys().hasOnly(['role','active','createdBy','createdAt','updatedAt'])
-    && d.role in ['teacher','student','guardian'] && d.active is bool
+    && d.role in ['teacher','student'] && d.active is bool
     && d.createdBy is string && d.createdAt is timestamp && d.updatedAt is timestamp;
   }
   match /durusiMembers/{uid} {

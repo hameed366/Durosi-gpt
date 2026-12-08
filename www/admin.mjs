@@ -37,7 +37,7 @@ function renderMembers(){
   const detail=document.createElement('p');detail.textContent=roleLabel(m.role)+' · '+(m.active?'نشطة':'موقوفة');
   const controls=document.createElement('div');controls.className='toolbar';
   const role=document.createElement('select');role.setAttribute('aria-label','الدور الجديد '+m.id);
-  for(const v of ['teacher','student','guardian']){const opt=document.createElement('option');opt.value=v;opt.textContent=roleLabel(v);role.append(opt)}role.value=m.role;
+  for(const v of ['teacher','student']){const opt=document.createElement('option');opt.value=v;opt.textContent=roleLabel(v);role.append(opt)}role.value=m.role;
   const update=fields=>mutate(async()=>api.updateDoc(api.doc(db,'durusiMembers',m.id),{...fields,updatedAt:api.serverTimestamp()}));
   controls.append(role,button('حفظ الدور',()=>{if(role.value!==m.role&&confirm('تأكيد تعديل دور هذه العضوية؟'))update({role:role.value})}),button(m.active?'تعليق العضوية':'استعادة العضوية',()=>{if(confirm('تأكيد تغيير حالة العضوية؟'))update({active:!m.active})}));
   row.append(uid,detail,controls);list.append(row);
@@ -58,7 +58,7 @@ $('draft-form').addEventListener('submit',e=>{e.preventDefault();const title=$('
 $('member-form').addEventListener('submit',e=>{
  e.preventDefault();if(!sessionOK||busy)return;
  const uid=$('member-uid').value.trim(),role=$('member-role').value;
- if(!/^[A-Za-z0-9_-]{1,128}$/.test(uid)||uid===user.uid||!['teacher','student','guardian'].includes(role)||!$('member-confirm').checked){status('تحقق من المعرّف والدور والتأكيد.',true);return}
+ if(!/^[A-Za-z0-9_-]{1,128}$/.test(uid)||uid===user.uid||!['teacher','student'].includes(role)||!$('member-confirm').checked){status('تحقق من المعرّف والدور والتأكيد.',true);return}
  mutate(async()=>{const ref=api.doc(db,'durusiMembers',uid);
  const existing=await api.getDocFromServer(ref);if(existing.exists())throw new Error('Membership exists; use existing record.');
  await api.setDoc(ref,{role,active:true,createdBy:user.uid,createdAt:api.serverTimestamp(),updatedAt:api.serverTimestamp()});

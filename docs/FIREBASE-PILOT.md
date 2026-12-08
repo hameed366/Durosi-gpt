@@ -8,7 +8,7 @@ Dedicated project `durusi-gpt` is now configured using the owner-supplied public
 5. After PR checks and explicit approval, publish pilot and test login/logout/password reset yourself. Browser CI verifies blocked-network failure; it cannot prove live configuration.
 6. Before enabling Firestore, review current collections and rules; keep existing project untouched. Draft rules under docs/firestore-pilot.rules are deny-by-default with own profile get only. Do not publish them blindly. Use emulator authorization tests including unauthenticated and cross-user denial before adding writes.
 ## Next security gates
-- Server-administered role assignments (teacher/admin/guardian), consent and linked children. Never accept roles supplied from localStorage or an editable client field.
+- Server-administered role assignments (teacher/admin/student), consent and assigned students. Never accept roles supplied from localStorage or an editable client field.
 - Define per-user private data model, access control, data minimization, retention and deletion; test cross-account separation before any student migration.
 - Separate staging and production projects; restrict API key to required services and permitted origins where supported; monitor authentication abuse and quotas. No private keys in GitHub; no automatic deployments of security rules.
 - WebView/native builds, password reset flow and accessibility on real hardware; review privacy notice before commercial activation.
@@ -34,3 +34,6 @@ Manager can register an existing Firebase UID as teacher/student/guardian, chang
 
 ## Membership rules regression
 Run 48176053898: browser job passed; Firestore rules compilation failed due to duplicated suffix introduced when a regex dollar anchor was interpreted by a JavaScript string replacement. Reconstructed the block literally; added invalid UID and inactive-create rejection cases. Retest required. Test-only dependency audit reported vulnerabilities; review before release. No live changes, no guardian or teacher access to student records until relationship/consent model and emulator tests are complete.
+
+## Owner-approved three-role scope
+Effective roles are now super_admin, teacher and student only. Previous mentions of guardian in this document describe superseded milestones. Existing records are not deleted; any legacy guardian membership or claim grants no recognized role or profile access, and an administrator may deliberately change an existing membership to teacher or student after verifying the account. No parent link workflow. Payments on behalf of a student remain unimplemented. Live rules are unchanged pending emulator verification and approval.

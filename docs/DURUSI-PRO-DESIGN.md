@@ -9,10 +9,10 @@ Owner explicitly requested a different visual identity, layout and substance fro
 - خطتي: dated tasks, due dates and self-scheduled study; rescheduling and completion; use real recorded progress, not fabricated recommendations.
 - اختباراتي: lesson practice, unit reviews, history, feedback and optional mastery assessment. Existing bank is preserved pending curriculum validation. Do not claim AI/adaptive scoring before implementation.
 - مكتبتي: filter notes, worksheets, saved lessons and authorized PDFs; metadata, licensing, downloads only when permitted.
-- حسابي: profile, settings, theme, backups, privacy; role-specific teacher/parent entry only after server authorization. No pretend cloud login.
+- حسابي: profile, settings, theme, backups, privacy; role-specific teacher/administrator entry only after server authorization. No pretend cloud login.
 - Lesson desk: title, learning objectives, existing media, linked worksheets, personal notes, quick practice, completion and next/previous. No paid media URL in public JSON.
 - Teacher Studio: local content editing kept; future authenticated workspace with curriculum drafts, preview, publish, quizzes, assignments and authorized aggregate student progress.
-- Parent: future scoped read-only reports for explicitly linked children, consent, no other student records.
+- Parent account excluded by owner decision. No independent parent access to student records.
 - Admin: future roles, school/grade assignments, content approvals, entitlements and audit history.
 ### Responsive grammar
 Desktop: right-hand navigation, paper-like document layout, two-column study desk. Tablet: flexible columns. Phone: compact nav with minimum 44px touch targets; use More if needed. Test 320/390/768/1024/1440 and keyboard, RTL, reduced motion and browser contrast. No new dependencies in the concept phase.
@@ -20,7 +20,7 @@ Desktop: right-hand navigation, paper-like document layout, two-column study des
 1. Design proof: independent clickable prototype, simulated data clearly marked; approve visual direction before integration.
 2. Integrate into current app in a review branch: inventory and preserve every prior function, five existing themes as optional legacy skins unless owner asks otherwise; preserve durusi_v1, IDs and exports; add tests for real navigation and data compatibility.
 3. Local study notes and planning with a versioned reversible schema; validated lesson practice and accessible feedback.
-4. Server authentication and role enforcement; link parents safely; migration/backup and data privacy.
+4. Server authentication and role enforcement; link teachers to assigned students safely; migration/backup and data privacy.
 5. Teacher publishing workflow and curriculum import with provenance, preview and approval.
 6. Server-enforced paid video entitlements, payment provider and secure webhook verification; no demo purchase claims.
 7. Native Android/iOS builds, signed installation and commercial release after rights review and real-device validation.
