@@ -21,3 +21,6 @@ Owner approved replacing default navy/gold with olive/ivory. Legacy five skins r
 
 ## 1.4.0 — Firebase authentication-only pilot
 Web project config supplied by owner. Isolated explicit sign-in and password reset, in-memory session, no signup, no cloud student writes, no local role bridge, no billing changes. Existing local features preserved. Draft rules are documentation only; no live deployment. Test offline denial without contacting Firebase. Live auth, roles, data and real devices remain unverified.
+
+## Hameed Math AI Engine v2.3.0 policy
+Personality: editorial study-desk; domain education. Pinned private engine source, project policy and fail-closed eight-item release gate. No proprietary engine files are committed to this public repo. Current blockers explicitly recorded; mock Firebase account/role/logout regression and existing browser suite required, alongside actual private engine execution and real-device evidence. No commercial release claimed.

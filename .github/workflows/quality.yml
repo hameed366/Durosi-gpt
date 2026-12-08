@@ -20,7 +20,15 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium webkit
-      - run: python tests/studio_smoke.py
+      - run: npm run test:e2e
+      - run: npm run build
+      - run: npm run release:audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: durusi-release-audit
+          path: reports/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -14,7 +14,12 @@
     "web:preview": "python3 -m http.server 8080 --directory www",
     "android:apk:debug": "cd android && ./gradlew assembleDebug",
     "android:aab:release": "cd android && ./gradlew bundleRelease",
-    "test": "node --test scripts/sw.test.mjs scripts/cloud-roles.test.mjs"
+    "test": "node --test scripts/sw.test.mjs scripts/cloud-roles.test.mjs",
+    "lint": "node scripts/check.mjs && node --check www/cloud-account.mjs && node --check www/cloud-client.mjs && node --check www/cloud-roles.mjs && node --check www/firebase-config.mjs",
+    "test:e2e": "python3 tests/studio_smoke.py && python3 tests/auth_smoke.py",
+    "build": "node scripts/build.mjs",
+    "release:audit": "python3 scripts/release_audit.py",
+    "release:check": "python3 scripts/release_audit.py --require-ready"
   },
   "dependencies": {
     "@capacitor/core": "^7.4.3"

@@ -1,0 +1,14 @@
+.agents/
+.claude/
+.hameed/engine/
+.hameed/engine.lock.json
+reports/
+dist/
+node_modules/
+tests/out/
+__pycache__/
+quality-report.json
+quality-report.md
+.env
+.env.*
+!.env.example
