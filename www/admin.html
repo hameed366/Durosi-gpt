@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-hm-personality="study-desk" data-hm-domain="education">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#344E3C"><title>دروسي PRO — إدارة المحتوى</title><link rel="stylesheet" href="admin.css"></head>
+<body><main><header><div class="brand"><span class="mark" aria-hidden="true">د</span><div><small>دروسي PRO · الإدارة</small><h1>مكتب المدير العام</h1></div></div><a href="cloud-account.html">الحساب والصلاحيات</a></header>
+<p id="admin-status" role="status" aria-live="polite">جارٍ التحقق من الجلسة والصلاحية…</p>
+<section id="admin-panel" hidden>
+<div class="intro"><h2>مسودات المحتوى التعليمي</h2><p>مساحة خاصة للمدير العام. المسودات هنا لا تظهر للطلاب، ولا تُنشر في المكتبة الحالية. لا تحتوي على بيانات طلاب.</p></div>
+<div class="toolbar"><button id="refresh" type="button">تحديث السجل</button><button id="admin-logout" type="button">تسجيل الخروج</button></div>
+<section class="panel"><h2 id="editor-title">مسودة جديدة</h2><form id="draft-form"><label for="draft-title">عنوان الدرس</label><input id="draft-title" name="title" required maxlength="120" dir="auto"><label for="draft-subject">المادة</label><input id="draft-subject" name="subject" required maxlength="80" dir="auto"><label for="draft-grade">الصف</label><select id="draft-grade" name="grade"><option value="6">٦</option><option value="7">٧</option><option value="8">٨</option><option value="9">٩</option><option value="10">١٠</option><option value="11">١١</option><option value="12">١٢</option></select><div class="toolbar"><button type="submit" id="save-draft">حفظ المسودة</button><button type="button" id="cancel-edit" hidden>إلغاء التعديل</button></div></form></section>
+<section class="panel"><h2>سجل المسودات</h2><p id="draft-count">يعرض أحدث ٥٠ سجلًا كحد أقصى.</p><div id="draft-list"></div></section>
+</section><footer>الإصدار التجريبي ١.٤.٠ · إدارة المحتوى فقط، دون نشر أو اشتراكات أو إدارة حسابات Firebase.</footer></main><script type="module" src="admin.mjs"></script></body></html>

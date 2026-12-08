@@ -12,7 +12,7 @@ export function getClient(){
   const auth=a.getAuth(instance);
   await a.setPersistence(auth,a.browserSessionPersistence);
   await auth.authStateReady();
-  return {a,auth};
+  return {a,auth,instance};
  })().catch(e=>{pending=null;throw e});
  return pending;
 }

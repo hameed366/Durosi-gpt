@@ -6,7 +6,7 @@
       "id": "functions_math",
       "title": "Functions, account flows, math correctness",
       "status": "BLOCKED",
-      "detail": "Dedicated Firebase config supplied; console authentication, owner provisioning, live login and server roles unverified.",
+      "detail": "Owner reports successful verified super_admin provisioning via Cloud Shell. Admin draft catalog implemented; live login and CRUD, remaining roles, math bank and account management unverified.",
       "evidence": []
     },
     {
@@ -48,7 +48,7 @@
       "id": "performance_security",
       "title": "Performance, security, privacy, offline",
       "status": "BLOCKED",
-      "detail": "Dedicated Firebase config active in draft; server-side access-control tests, security review and real PWA update remain required.",
+      "detail": "Deny-by-default proposed Firestore rules and emulator tests added. Live rules remain deny-all pending tests and owner approval; other data paths not implemented.",
       "evidence": []
     },
     {

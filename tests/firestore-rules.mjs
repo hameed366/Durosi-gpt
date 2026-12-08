@@ -1,0 +1,38 @@
+import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
+import {doc,collection,setDoc,getDoc,getDocs,query,limit,updateDoc,deleteDoc,serverTimestamp} from 'firebase/firestore';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const projectId='demo-durusi-rules';
+assert.match(process.env.FIRESTORE_EMULATOR_HOST||'',/^(localhost|127\.0\.0\.1):\d+$/,'Local emulator is mandatory');
+const env=await initializeTestEnvironment({projectId,firestore:{rules:fs.readFileSync(new URL('../docs/firestore-pilot.rules',import.meta.url),'utf8')}});
+try{
+ await env.clearFirestore();
+ const db=(uid,role,verified=true)=>env.authenticatedContext(uid,{durusiRole:role,email_verified:verified}).firestore();
+ const owner=db('owner','super_admin'),teacher=db('teacher','teacher'),student=db('student','student'),guardian=db('guardian','guardian'),other=db('other','student'),unverified=db('unverified','super_admin',false),unassigned=db('unassigned','unknown'),anon=env.unauthenticatedContext().firestore();
+ const ref=d=>doc(d,'durusiAdminDrafts','one');
+ const draft={title:'درس تجريبي',subject:'رياضيات',grade:8,state:'draft',createdBy:'owner',createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+ await assertSucceeds(setDoc(ref(owner),draft));
+ await assertSucceeds(getDoc(ref(owner)));
+ await assertSucceeds(getDocs(query(collection(owner,'durusiAdminDrafts'),limit(50))));
+ await assertFails(getDocs(collection(owner,'durusiAdminDrafts')));
+ await assertFails(getDocs(query(collection(owner,'durusiAdminDrafts'),limit(51))));
+ for(const d of [teacher,student,guardian,other,unverified,unassigned,anon]){
+  await assertFails(getDoc(ref(d)));
+  await assertFails(getDocs(query(collection(d,'durusiAdminDrafts'),limit(50))));
+  await assertFails(setDoc(doc(d,'durusiAdminDrafts','forbidden'),draft));
+  await assertFails(updateDoc(ref(d),{title:'ممنوع',updatedAt:serverTimestamp()}));
+ }
+ await assertSucceeds(updateDoc(ref(owner),{state:'archived',updatedAt:serverTimestamp()}));
+ await assertFails(deleteDoc(ref(owner)));
+ for(const data of [{...draft,grade:99},{...draft,state:'published'},{...draft,createdBy:'student'},{...draft,role:'super_admin'},{...draft,title:''}]){
+  await assertFails(setDoc(doc(owner,'durusiAdminDrafts','invalid'),data));
+ }
+ await assertFails(updateDoc(ref(owner),{createdBy:'student',updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(ref(owner),{state:'published',updatedAt:serverTimestamp()}));
+ await env.withSecurityRulesDisabled(async c=>setDoc(doc(c.firestore(),'durusiPilotProfiles','student'),{displayName:'Fixture'}));
+ await assertSucceeds(getDoc(doc(student,'durusiPilotProfiles','student')));
+ for(const d of [other,teacher,guardian,owner,anon])await assertFails(getDoc(doc(d,'durusiPilotProfiles','student')));
+ await assertFails(setDoc(doc(student,'durusiPilotProfiles','student'),{role:'super_admin'}));
+ await assertFails(setDoc(doc(owner,'students','any'),{name:'Forbidden'}));
+ console.log('PASS: Firestore rule tests on local demo emulator only');
+}finally{await env.cleanup()}

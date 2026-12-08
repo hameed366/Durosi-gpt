@@ -1,12 +1,42 @@
-// PROPOSED ONLY. Do not deploy over existing rules without an inventory and emulator tests.
-// No client writes, no public records, no role creation by clients.
+// Proposed Durusi pilot rules. Verify in the emulator before owner-authorized publication.
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{database}/documents {
-    match /durusiPilotProfiles/{uid} {
-      allow get: if request.auth != null && request.auth.uid == uid;
-      allow list, create, update, delete: if false;
-    }
-    match /{document=**} { allow read, write: if false; }
+ match /databases/{database}/documents {
+  function verified() {
+   return request.auth != null && request.auth.token.email_verified == true;
   }
+  function owner() {
+   return verified() && request.auth.token.durusiRole == 'super_admin';
+  }
+  function recognized() {
+   return verified() && request.auth.token.durusiRole in ['super_admin','teacher','student','guardian'];
+  }
+  function validDraft(d) {
+   return d.keys().hasAll(['title','grade','subject','state','createdBy','createdAt','updatedAt'])
+    && d.keys().hasOnly(['title','grade','subject','state','createdBy','createdAt','updatedAt'])
+    && d.title is string && d.title.size() > 0 && d.title.size() <= 120
+    && d.grade is int && d.grade >= 6 && d.grade <= 12
+    && d.subject is string && d.subject.size() > 0 && d.subject.size() <= 80
+    && d.state in ['draft','archived']
+    && d.createdBy is string && d.createdAt is timestamp && d.updatedAt is timestamp;
+  }
+  match /durusiPilotProfiles/{uid} {
+   allow get: if recognized() && request.auth.uid == uid;
+   allow list, create, update, delete: if false;
+  }
+  match /durusiAdminDrafts/{id} {
+   allow get: if owner();
+   allow list: if owner() && request.query.limit != null && request.query.limit <= 50;
+   allow create: if owner() && validDraft(request.resource.data)
+    && request.resource.data.createdBy == request.auth.uid
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time
+    && request.resource.data.state == 'draft';
+   allow update: if owner() && validDraft(request.resource.data)
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','subject','grade','state','updatedAt'])
+    && request.resource.data.updatedAt == request.time;
+   allow delete: if false;
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
 }
