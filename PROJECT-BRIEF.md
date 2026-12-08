@@ -4,3 +4,8 @@
 - Fix stale app shell with network-first navigation; keep last successful public content available offline; scope cache to this app's explicit public shell; never intercept private endpoints or other projects.
 - Keep the canonical workspace-based unsigned IPA workflow; legacy duplicate is manual-only and uses the generated workspace and approved icon script.
 - Skills applied: architecture (preservation), PWA, auto-debugger, quality-gate, security (cache scope). Tests use simulated service worker; native builds, real-device browser, secure authentication and payment are not verified. Client PIN remains a prototype, not secure authentication.
+
+## 1.2.0 — Study Atlas
+- Keep all five themes, default navy/gold, approved app icons, storage key and lesson editing workflows. Responsive layouts and accessible controls use the existing theme tokens. Add local teacher studio for grade/semester subject navigation, lesson readiness counts, and existing export controls.
+- No simulated subscription or messaging claims. Local teacher mode remains non-authenticated; no real payment or secure access is implemented. Do not publish private video URLs in content.json.
+- Browser smoke checks use fake data, external network blocked, Chromium/WebKit and five viewport widths. Real iOS/Android, cloud accounts, payment and visual review remain separate gates.

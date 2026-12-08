@@ -1,0 +1,62 @@
+"""Durusi UI checks with fake data and no external network."""
+import asyncio, subprocess, sys, time
+from pathlib import Path
+from playwright.async_api import async_playwright
+ROOT=Path(__file__).resolve().parent.parent
+URL='http://127.0.0.1:8765/'
+OUT=ROOT/'tests'/'out'
+async def main():
+    async with async_playwright() as p:
+        for engine in (p.chromium,p.webkit):
+            browser=await engine.launch()
+            for width,height in [(320,640),(390,844),(768,1024),(1024,768),(1440,900)]:
+                context=await browser.new_context(viewport={'width':width,'height':height},reduced_motion='reduce',service_workers='block')
+                async def route(r):
+                    if r.request.url.startswith(URL): await r.continue_()
+                    else: await r.abort()
+                await context.route('**/*',route)
+                await context.add_init_script("localStorage.setItem('durusi_v1',JSON.stringify({name:'طالب تجريبي',grade:8,done:{},marks:{},last:null,teacher:false,custom:{},teachers:{},schedule:[],skin:'gold'}))")
+                pg=await context.new_page()
+                errors=[]
+                pg.on('pageerror',lambda err:errors.append(str(err)))
+                await pg.goto(URL)
+                await pg.locator('[data-act=subj]').first.wait_for()
+                for skin in ('gold','ocean','aurora','royal','sunset'):
+                    await pg.evaluate("(skin)=>{S.skin=skin;applySkin();render()}",skin)
+                    assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(engine.name,width,skin,'home')
+                await pg.evaluate("S.skin='gold';applySkin();render()")
+                await pg.screenshot(path=str(OUT/f'{engine.name}-{width}-student.png'),full_page=True)
+                await pg.locator('[data-act=nav][data-v=account]').click()
+                assert await pg.locator('[data-act=studio]').count()==0
+                await pg.evaluate("S.teacher=true;render()")
+                await pg.locator('[data-act=studio]').click()
+                await pg.locator('.studio-kpis').wait_for()
+                assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(engine.name,width,'studio')
+                await pg.screenshot(path=str(OUT/f'{engine.name}-{width}-studio.png'),full_page=True)
+                await pg.locator('[data-act=studioSem][data-v="2"]').click()
+                await pg.locator('[data-act=studioSubj][data-s=math]').click()
+                assert await pg.locator('[data-act=sem][data-v="2"]').get_attribute('aria-selected')=='true'
+                await pg.locator('[data-act=addU]').click()
+                await pg.locator('#ut').fill('وحدة تجريبية')
+                await pg.locator('#uf button').click()
+                await pg.locator('[data-act=addL]').click()
+                await pg.locator('#lt').fill('درس تجريبي')
+                await pg.locator('#lf button').click()
+                await pg.locator('[data-act=lesson]').filter(has_text='درس تجريبي').click()
+                await pg.locator('[data-act=done]').click()
+                assert await pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('durusi_v1')).done).length===1")
+                await pg.locator('[data-act=toSubj]').click()
+                await pg.locator('[data-act=back]').click()
+                assert await pg.locator('.studio-kpis').count()==1
+                assert not errors, errors
+                await context.close()
+            await browser.close()
+if __name__=='__main__':
+    OUT.mkdir(parents=True,exist_ok=True)
+    server=subprocess.Popen([sys.executable,'-m','http.server','8765','--bind','127.0.0.1','--directory','www'],cwd=ROOT)
+    try:
+        time.sleep(1)
+        asyncio.run(main())
+    finally:
+        server.terminate()
+        server.wait()

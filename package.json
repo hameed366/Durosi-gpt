@@ -1,6 +1,6 @@
 {
   "name": "durusi-platform",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "دروسي - تطبيق iOS وAndroid وموقع PWA من قاعدة برمجية واحدة",
   "scripts": {

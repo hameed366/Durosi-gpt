@@ -15,3 +15,15 @@ jobs:
         with:
           node-version: '22'
       - run: npm run check
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium webkit
+      - run: python tests/studio_smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: durusi-ui-screenshots
+          path: tests/out/
+          if-no-files-found: ignore
