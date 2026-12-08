@@ -33,7 +33,27 @@ async def main():
                 await pg.locator('.uhead').first.click()
                 await pg.locator('.lesson').first.click()
                 assert await pg.locator('.study-stage').count()==1
-                await pg.locator('[data-act=nav][data-v=home]').click()
+                await pg.locator('[data-act=toSubj]').click()
+                await pg.locator('[data-act=quiz]').click()
+                assert await pg.locator('.training-steps').count()==1
+                await pg.locator('[data-act=qpick]').first.click()
+                assert await pg.locator('[data-act=qpick]:disabled').count()>0
+                await pg.locator('[data-act=qnext]').click()
+                await pg.locator('.veil').click(position={'x':5,'y':5})
+                await pg.locator('#nav [data-act=nav][data-v=schedule]').click()
+                assert await pg.locator('.week-day').count()==7
+                assert await pg.locator('.week-today .week-stop').count()==1
+                await pg.locator('.week-today .week-add').click()
+                assert int(await pg.locator('#sd').input_value())==await pg.evaluate("new Date().getDay()")
+                await pg.locator('#sn').fill('موعد إضافي')
+                await pg.locator('#sf button').click()
+                assert await pg.locator('.week-today .week-stop').count()==2
+                await pg.locator('.week-today .week-stop').filter(has_text='موعد إضافي').locator('[data-act=delSlot]').click()
+                await pg.locator('.week-today .week-stop').filter(has_text='موعد إضافي').locator('[data-act=delSlot]').click()
+                assert await pg.locator('.week-today .week-stop').count()==1
+                assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+                await pg.screenshot(path=str(OUT/f'{engine.name}-{width}-schedule.png'),full_page=True)
+                await pg.locator('#nav [data-act=nav][data-v=home]').click()
                 for skin in ('gold','ocean','aurora','royal','sunset'):
                     await pg.evaluate("(skin)=>{S.skin=skin;applySkin();render()}",skin)
                     assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(engine.name,width,skin,'home')
@@ -41,6 +61,8 @@ async def main():
                 await pg.screenshot(path=str(OUT/f'{engine.name}-{width}-student.png'),full_page=True)
                 await pg.locator('[data-act=nav][data-v=account]').click()
                 assert await pg.locator('[data-act=studio]').count()==0
+                assert await pg.locator('.profile-ledger').count()==1
+                assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                 await pg.evaluate("S.teacher=true;render()")
                 await pg.locator('[data-act=studio]').click()
                 await pg.locator('.studio-kpis').wait_for()
