@@ -1,6 +1,9 @@
 name: Build Android Debug APK
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
     paths:
@@ -13,6 +16,7 @@ permissions:
   contents: read
 jobs:
   build:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'chatgpt/durusi-firebase-pilot')
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -20,6 +24,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -61,11 +68,19 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace --no-daemon
+      - name: Record exact build source
+        shell: bash
+        run: |
+          printf 'Experimental build; not production approved\nVersion: ' > BUILD-PROVENANCE.txt
+          node -p "require('./package.json').version" >> BUILD-PROVENANCE.txt
+          git rev-parse HEAD >> BUILD-PROVENANCE.txt
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: Durusi-Android-debug-APK
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: Durusi-Android-debug-APK-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            BUILD-PROVENANCE.txt
           if-no-files-found: error
       - name: Upload diagnostic reports on failure
         if: failure()

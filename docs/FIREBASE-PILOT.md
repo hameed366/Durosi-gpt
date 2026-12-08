@@ -43,3 +43,6 @@ Owner can create one explicit link per teacher/student pair, suspend and restore
 
 ## Teacher lesson proposal studio
 Teacher creates own lesson metadata (title, subject, grade, unit, summary), edits draft/rejected states and submits for review. Verified admin may approve/reject submitted metadata only. Approved is not published; students cannot read any proposal. No uploaded video/file links or payment access granted. Production rules unchanged. Emulator tests cover cross-teacher access, state transitions, suspension and invalid fields; mocked browser tests cover teacher submission and manager approval.
+
+## Experimental builds requested by owner
+PR-only Android debug APK, unsigned iOS/iPadOS IPA and web preview artifact builds from the exact pilot head. Artifacts carry commit provenance. These are not release assets; no Pages deployment or Firebase rules change. Signing and live installation remain unverified. Production release guard remains unchanged.

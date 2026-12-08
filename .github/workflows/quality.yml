@@ -11,6 +11,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -23,6 +26,18 @@ jobs:
       - run: npm run test:e2e
       - run: npm run build
       - run: npm run release:audit
+      - name: Package experimental web build
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'chatgpt/durusi-firebase-pilot'
+        run: |
+          printf 'Experimental web build; not published\nVersion: ' > dist/BUILD-PROVENANCE.txt
+          node -p "require('./package.json').version" >> dist/BUILD-PROVENANCE.txt
+          git rev-parse HEAD >> dist/BUILD-PROVENANCE.txt
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'chatgpt/durusi-firebase-pilot'
+        with:
+          name: Durusi-Web-preview-${{ github.event.pull_request.head.sha }}
+          path: dist/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -41,6 +56,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
