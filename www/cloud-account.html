@@ -8,7 +8,7 @@
 <a href="index.html">العودة إلى دروسي</a>
 <p>هذه تجربة تسجيل دخول للحسابات التي ينشئها المسؤول فقط. لا يُرفع أي سجل دراسي، ولا تمنح هذه الصفحة صلاحية معلم أو مدير.</p>
 <section id="login-panel"><h2>تسجيل الدخول</h2><form id="cloud-login"><label for="email">البريد الإلكتروني</label><input class="ltr" type="email" id="email" name="email" required autocomplete="username" maxlength="254"><label for="password">كلمة المرور</label><input class="ltr" type="password" id="password" name="password" required autocomplete="current-password"><button id="login" type="submit">دخول الحساب التجريبي</button></form><button type="button" id="reset-password">طلب رابط إعادة تعيين كلمة المرور</button></section>
-<section id="signed-in" hidden><h2>تم التحقق من تسجيل الدخول</h2><p id="identity" class="ltr"></p><p>جلسة تجريبية مؤقتة. لا تتصل بملف الطالب المحلي أو صلاحياته.</p><button type="button" id="logout">تسجيل الخروج</button></section>
+<section id="signed-in" hidden><h2>تم التحقق من تسجيل الدخول</h2><p id="identity" class="ltr"></p><p id="cloud-role" role="status"></p><section id="owner-panel" hidden><h2>مساحة المدير العام</h2><p>تم التعرف على صلاحية المدير من رمز Firebase. هذه معاينة للواجهة فقط؛ إدارة المستخدمين والمحتوى والاشتراكات لم تُفعّل على الخادم بعد.</p></section><p>جلسة تجريبية مؤقتة. لا تتصل بملف الطالب المحلي أو صلاحياته.</p><button type="button" id="logout">تسجيل الخروج</button></section>
 <p role="status" aria-live="polite" id="status">أدخل بيانات الحساب التجريبي الذي أنشأه المسؤول.</p>
 <footer><small>تحتاج التجربة إلى اتصال بالإنترنت. تنتهي الجلسة عند إعادة تحميل الصفحة؛ لا تخزن هذه الصفحة كلمة المرور أو سجلًا دراسيًا. لا تتوفر مزامنة أو اشتراكات بعد.</small></footer></main>
 <script type="module" src="cloud-account.mjs"></script></body></html>

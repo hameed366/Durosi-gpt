@@ -1,4 +1,5 @@
 import {firebaseConfig} from './firebase-config.mjs';
+import {readRole,roleLabel} from './cloud-roles.mjs';
 const byId=id=>document.getElementById(id);
 const status=(message,error=false)=>{byId('status').textContent=message;byId('status').dataset.error=String(error)};
 let pending=null,busy=false;
@@ -29,8 +30,8 @@ function fail(e){status(messages[e?.code]||'تعذرت العملية. تحقق 
 byId('cloud-login').addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return;setBusy(true);status('جارٍ التحقق...');
  const email=byId('email').value.trim(),password=byId('password').value;
- try{const {a,auth}=await getClient();const result=await a.signInWithEmailAndPassword(auth,email,password);byId('identity').textContent=result.user.email||'حساب Firebase';byId('login-panel').hidden=true;byId('signed-in').hidden=false;status('تم تسجيل الدخول التجريبي بنجاح.')}
- catch(e){fail(e)}finally{byId('password').value='';setBusy(false)}
+ try{const {a,auth}=await getClient();const result=await a.signInWithEmailAndPassword(auth,email,password);const token=await a.getIdTokenResult(result.user,true);const role=readRole(token.claims);byId('cloud-role').textContent=roleLabel(role);byId('owner-panel').hidden=role!=='super_admin';byId('identity').textContent=result.user.email||'حساب Firebase';byId('login-panel').hidden=true;byId('signed-in').hidden=false;status('تم تسجيل الدخول التجريبي بنجاح.')}
+ catch(e){if(pending){try{const {a,auth}=await pending;await a.signOut(auth)}catch(_){}}byId('owner-panel').hidden=true;byId('cloud-role').textContent='';fail(e)}finally{byId('password').value='';setBusy(false)}
 });
 byId('reset-password').addEventListener('click',async()=>{
  if(busy)return;const email=byId('email');if(!email.reportValidity())return;setBusy(true);status('جارٍ إرسال الطلب...');
@@ -38,5 +39,5 @@ byId('reset-password').addEventListener('click',async()=>{
  catch(e){if(e?.code==='auth/user-not-found')status('إذا كان البريد مسجلًا، فستصلك رسالة إعادة تعيين كلمة المرور.');else fail(e)}finally{setBusy(false)}
 });
 byId('logout').addEventListener('click',async()=>{
- if(busy)return;setBusy(true);try{const {a,auth}=await getClient();await a.signOut(auth);byId('identity').textContent='';byId('signed-in').hidden=true;byId('login-panel').hidden=false;status('تم تسجيل الخروج.');byId('email').focus()}catch(e){fail(e)}finally{setBusy(false)}
+ if(busy)return;setBusy(true);try{const {a,auth}=await getClient();await a.signOut(auth);byId('identity').textContent='';byId('cloud-role').textContent='';byId('owner-panel').hidden=true;byId('signed-in').hidden=true;byId('login-panel').hidden=false;status('تم تسجيل الخروج.');byId('email').focus()}catch(e){fail(e)}finally{setBusy(false)}
 });

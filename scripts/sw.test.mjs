@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const root = new URL('../www/',import.meta.url);
 const scope = 'https://hameed366.github.io/Durosi-gpt/';
-const name = 'durusi-shell-v9-platform';
+const name = 'durusi-shell-v10-platform';
 function setup() {
   const handlers = {}, stores = new Map(), deleted = [];
   let online = true, status = 200, fresh = 'network response';
