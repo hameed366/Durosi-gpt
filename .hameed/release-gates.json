@@ -6,7 +6,7 @@
       "id": "functions_math",
       "title": "Functions, account flows, math correctness",
       "status": "BLOCKED",
-      "detail": "Dedicated Firebase project not configured; account provisioning, live auth and server roles blocked.",
+      "detail": "Dedicated Firebase config supplied; console authentication, owner provisioning, live login and server roles unverified.",
       "evidence": []
     },
     {
@@ -48,7 +48,7 @@
       "id": "performance_security",
       "title": "Performance, security, privacy, offline",
       "status": "BLOCKED",
-      "detail": "Shared Firebase project prohibited; new project and server-side access-control tests required.",
+      "detail": "Dedicated Firebase config active in draft; server-side access-control tests, security review and real PWA update remain required.",
       "evidence": []
     },
     {

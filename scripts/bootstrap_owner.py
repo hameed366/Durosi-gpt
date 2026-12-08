@@ -2,7 +2,7 @@
 Never distribute credentials or run from a client. Default: inspect without writing.
 """
 import argparse
-PROJECT = None  # Set only to the newly approved, dedicated Firebase project.
+PROJECT = "durusi-gpt"  # Owner-approved dedicated Firebase project.
 if not PROJECT or PROJECT == "durusi-8ad89":
     raise SystemExit("BLOCKED: a dedicated Durusi project is required. No Firebase request made.")
 import firebase_admin

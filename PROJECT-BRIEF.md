@@ -27,3 +27,5 @@ Personality: editorial study-desk; domain education. Pinned private engine sourc
 
 ## Firebase isolation correction
 Owner reported the prior project also serves another app. Removed active configuration in the unmerged development branch; fail closed before SDK import; provisioning disabled; auth UI disabled until dedicated project config is verified. Existing Google project and users untouched. Tests use a fake isolated config only. Production release remains blocked.
+
+Dedicated Firebase project durusi-gpt configured from owner-provided Web SDK values; previous project rejected, analytics excluded. Live authentication, authorization and release remain blocked until verified.
