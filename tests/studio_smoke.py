@@ -21,6 +21,16 @@ async def main():
                 pg.on('pageerror',lambda err:errors.append(str(err)))
                 await pg.goto(URL)
                 await pg.locator('[data-act=subj]').first.wait_for()
+                assert await pg.locator('.journey-meter').count()==1
+                assert await pg.locator('.library-row').count()>0
+                await pg.locator('[data-act=nav][data-v=subjects]').click()
+                assert await pg.locator('.library-heading').count()==1
+                await pg.locator('[data-act=subj][data-s=math]').click()
+                assert await pg.locator('.route-unit').count()>0
+                await pg.locator('.uhead').first.click()
+                await pg.locator('.lesson').first.click()
+                assert await pg.locator('.study-stage').count()==1
+                await pg.locator('[data-act=nav][data-v=home]').click()
                 for skin in ('gold','ocean','aurora','royal','sunset'):
                     await pg.evaluate("(skin)=>{S.skin=skin;applySkin();render()}",skin)
                     assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(engine.name,width,skin,'home')

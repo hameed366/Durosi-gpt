@@ -294,6 +294,53 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(min-width:1024px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.app{padding-inline:24px}}
 @media(max-width:370px){.app{padding-inline:10px}.hello .avatar{width:44px;height:44px;font-size:20px}.hello .iconbtn{width:44px;height:44px}.brandtag{display:none}.scard{padding:10px}.grid{gap:8px}.quick{gap:6px}.quick .q{width:44px;height:44px}.quick button{font-size:13px}.studio-kpis strong{font-size:18px}}
 
+
+/* DURUSI ORIGINAL — Journey & Library. Owner requested independent internal design.
+   Theme tokens and approved brand asset remain unchanged. */
+.journey-head{border-block-end:1px solid var(--line);padding:8px 0 22px}
+.journey-kicker,.study-label{font-size:13px;font-weight:700;color:var(--accent-hi);margin-block-end:8px}
+.journey-title{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.journey-title h1{flex:1 1 150px;min-width:0;font-size:clamp(24px,4.6vw,38px);overflow-wrap:anywhere;line-height:1.4}
+.journey-meter{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:10px;padding:16px}
+.journey-meter>div:first-child{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.journey-meter strong{font:800 clamp(32px,6vw,48px) var(--display);color:var(--accent-hi);font-variant-numeric:tabular-nums}
+.journey-meter span,.journey-meter small{color:var(--muted);font-size:14px}
+.journey-track{height:9px;border-radius:5px;background:var(--track);margin:10px 0}
+.journey-track i,.library-progress i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.journey-section{margin-block:22px}.journey-section .sec-head{margin-block:0 10px}
+.journey-empty{padding:14px 16px;border:1px dashed var(--line);border-radius:10px}.journey-empty p{margin:4px 0 10px}
+.day-rail{border-inline-start:2px solid var(--line);margin-inline-start:8px;padding-inline-start:14px}
+.day-stop{display:grid;grid-template-columns:65px minmax(0,1fr);gap:12px;padding-block:10px;border-block-end:1px solid var(--line)}
+.day-stop time{color:var(--accent-hi);font-weight:700}.day-stop small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.library-heading{padding-block:6px 20px}.library-heading h1{font-size:30px}
+.library-index{border-block-start:1px solid var(--line)}
+.library-row{display:grid;grid-template-columns:26px 40px minmax(0,1fr) auto 18px;align-items:center;gap:10px;width:100%;text-align:start;padding:13px 4px;border-block-end:1px solid var(--line);min-height:78px}
+.library-row:hover{background:var(--accent-soft)}
+.library-number{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.library-symbol{display:grid;place-items:center;height:40px;width:40px;border:1px solid var(--line);color:var(--accent-hi);border-radius:8px;background:var(--panel)}
+.library-copy{min-width:0}.library-copy b,.library-copy small{display:block;overflow-wrap:anywhere}.library-copy small{color:var(--muted);font-size:13px}
+.library-progress{display:block;height:4px;background:var(--track);border-radius:3px;margin-top:7px}
+.library-percent{color:var(--accent-hi);font-size:13px;font-weight:700;white-space:nowrap}
+.library-row>svg{width:18px}
+.route-crumb{color:var(--muted);align-self:center;overflow-wrap:anywhere}
+.route-cover{border-radius:10px;background:var(--panel);border-inline-start:4px solid var(--accent);box-shadow:none}
+.route-cover .teacher{border-radius:8px}
+.quick{grid-template-columns:repeat(3,minmax(0,1fr))}.quick button{flex-direction:row;justify-content:center;gap:6px;border-radius:8px;font-size:13px}.quick .q{width:30px;height:30px;border:0;background:none}.quick .q svg{width:21px;height:21px}
+.route-unit,.route-unit.open{border:0;border-block-end:1px solid var(--line);border-radius:0;background:none;box-shadow:none;margin:0}
+.route-unit .uhead{padding:14px 2px;gap:12px}
+.route-step{display:grid;place-items:center;width:42px;height:42px;flex:none;border:1px solid var(--accent);color:var(--accent-hi);font-weight:800;border-radius:8px}
+.route-unit.open .route-step{background:var(--accent);color:var(--on-accent)}
+.route-unit .uhead b{font-size:17px;overflow-wrap:anywhere}
+.route-unit .lessons{border-inline-start:2px solid var(--line);margin-inline-start:20px;padding:0 0 12px 0;padding-inline-start:12px}
+.route-unit .lesson{border-radius:8px;border-block-end:1px solid var(--line);background:var(--panel);gap:8px}
+.lesson-step{font-size:12px;color:var(--muted);flex:none}
+.study-stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:16px}
+.study-meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.study-stage .player{margin-top:10px;border-radius:8px}
+.cont{border-radius:10px;box-shadow:none}.cont .disc{border-radius:8px;background:var(--panel2)}.cont .disc span{border-radius:6px}
+@media(min-width:768px){.library-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.journey-head{padding:18px 0 24px}.journey-meter{max-width:620px}.journey-section{margin-block:28px}}
+@media(max-width:370px){.library-row{grid-template-columns:22px 34px minmax(0,1fr) auto;gap:6px}.library-symbol{width:34px;height:34px}.library-row>svg{display:none}.quick button{flex-direction:column;gap:3px}.route-unit .lesson{padding:8px 6px;gap:5px}.route-unit .lesson .lt{width:28px;height:28px}}
+
 </style>
 </head>
 <body>
@@ -435,40 +482,42 @@ function contBanner(){
  const L=S.last; if(!L||L.grade!==S.grade||!SUBJ[L.subj])return '';
  const f=findLesson(L.subj,L.id); if(!f)return '';
  const st=stats(L.subj);
- return `<button class="cont" data-act="lesson" data-s="${L.subj}" data-id="${L.id}"><div class="disc" style="--p:${Math.max(st.p,6)}%"><span>${play}</span></div><div class="t"><b>اكمل الدراسة</b><small>${esc(SUBJ[L.subj].name)} · ${esc(f.lesson.title)}</small></div>${ic('chevL')}</button>`;
+ return `<button class="cont" data-act="lesson" data-s="${L.subj}" data-id="${L.id}"><div class="disc" style="--p:${Math.max(st.p,6)}%"><span>${play}</span></div><div class="t"><b>تابع من آخر محطة</b><small>${esc(SUBJ[L.subj].name)} · ${esc(f.lesson.title)}</small></div>${ic('chevL')}</button>`;
 }
 function vHome(){
- const subs=subjectsFor(S.grade);
- return `<div class="hello"><div class="avatar">${esc(S.name.trim()[0]||'ط')}</div><div class="who"><h1>أهلاً${S.name?'، '+esc(S.name):' بك'}</h1><div class="muted" style="font-weight:700">الصف ${S.grade}</div><div class="tag">ملف تعليمي محلي</div></div>
- <button class="iconbtn" data-act="skins" aria-label="ألوان المنصة">${ic('palette')}</button><button class="iconbtn" data-act="toast" data-m="لا توجد إشعارات جديدة" aria-label="الإشعارات">${ic('bell')}</button></div>
- ${contBanner()}
- <div class="sec-head"><h2>المواد الدراسية</h2><button class="pill-btn" data-act="grade">اختر مرحلتك</button></div>
- <div class="grid">${subs.map(sid=>{const s=SUBJ[sid],st=stats(sid);return `<button class="scard" style="--c:${s.c}" data-act="subj" data-s="${sid}">
-  <div class="top"><div class="sicon">${ic(s.icon)}</div><span class="badge">${st.p===100?'مكتملة':st.d?'قيد الدراسة':'ابدأ الدراسة'}</span></div>
-  <div><h3>${s.name}</h3><div class="bar"><span style="width:${st.p}%"></span></div><small>${st.d} من ${st.a} درس</small></div>
-  <div class="sphere">${ic(s.icon)}</div></button>`}).join('')}</div>`;
+ const subs=subjectsFor(S.grade), totals=subs.map(sid=>stats(sid)), total=totals.reduce((a,b)=>a+b.a,0), done=totals.reduce((a,b)=>a+b.d,0), percent=total?Math.round(done/total*100):0;
+ const day=new Date().getDay(), today=S.schedule.filter(x=>x.day===(day+1)%7).slice().sort((a,b)=>a.time.localeCompare(b.time));
+ const cb=contBanner();
+ return `<section class="journey-head"><div class="journey-kicker">رحلة التعلم · الصف ${S.grade}</div><div class="journey-title"><h1>خطوتك القادمة${S.name?'، '+esc(S.name):''}</h1><button class="iconbtn" data-act="skins" aria-label="ألوان المنصة">${ic('palette')}</button><button class="iconbtn" data-act="toast" data-m="لا توجد إشعارات جديدة" aria-label="الإشعارات">${ic('bell')}</button></div>
+ <div class="journey-meter"><div><strong>${percent}%</strong><span>من رحلتك الدراسية</span></div><div class="journey-track" role="progressbar" aria-label="التقدم الدراسي" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><i style="width:${percent}%"></i></div><small>${done} درس مكتمل من ${total} · بيانات هذا الجهاز</small></div></section>
+ <section class="journey-section"><div class="sec-head"><h2>محطة المتابعة</h2><button class="pill-btn" data-act="grade">تغيير الصف</button></div>${cb||`<div class="journey-empty"><b>ابدأ رحلة جديدة</b><p class="muted">اختر مادة، ثم افتح أول درس مناسب لك.</p><button class="btn primary" data-act="nav" data-v="subjects">فتح المكتبة</button></div>`}</section>
+ <section class="journey-section"><div class="sec-head"><h2>محطات اليوم</h2><button class="ghost" data-act="nav" data-v="schedule">جدولي</button></div>
+ ${today.length?`<div class="day-rail">${today.map(x=>`<div class="day-stop"><time>${esc(x.time)}</time><div><b>${esc(SUBJ[x.subj]?.name||x.subj)}</b><small>${esc(x.note)}</small></div></div>`).join('')}</div>`:`<div class="journey-empty"><p class="muted">لا توجد مواعيد مذاكرة لهذا اليوم.</p><button class="ghost" data-act="addSlot">إضافة موعد</button></div>`}</section>
+ <section class="journey-section"><div class="sec-head"><h2>مكتبتي الدراسية</h2><button class="ghost" data-act="nav" data-v="subjects">كل المواد</button></div><div class="library-index">${subs.map((sid,i)=>libraryRow(sid,i)).join('')}</div></section>`;
+}
+function libraryRow(sid,i){
+ const s=SUBJ[sid],st=stats(sid);
+ return `<button class="library-row" data-act="subj" data-s="${sid}"><span class="library-number">${String(i+1).padStart(2,'0')}</span><span class="library-symbol" style="--c:${s.c}">${ic(s.icon)}</span><span class="library-copy"><b>${s.name}</b><small>${st.d} من ${st.a} درس</small><span class="library-progress"><i style="width:${st.p}%"></i></span></span><span class="library-percent">${st.p}%</span>${ic('chevL')}</button>`;
 }
 function vSubjects(){
- return `<h1 style="font-size:24px">المواد</h1><p class="muted" style="margin:4px 0 16px">تقدّمك في مواد الصف ${S.grade}</p>`+
- subjectsFor(S.grade).map(sid=>{const s=SUBJ[sid],st=stats(sid);return `<button class="item" style="--c:${s.c}" data-act="subj" data-s="${sid}"><div class="sicon" style="--c:${s.c}">${ic(s.icon)}</div><div class="t"><b>${s.name}</b><small>${esc(teacherOf(sid).name)} · ${st.d}/${st.a} درس</small><div class="pbar"><span style="width:${st.p}%"></span></div></div>${ic('chevL')}</button>`}).join('');
+ return `<section class="library-heading"><div class="journey-kicker">فهرس التعلم · الصف ${S.grade}</div><h1>المكتبة الدراسية</h1><p class="muted">اختر مسارًا دراسيًا وتابع تقدمك خطوة بخطوة.</p><button class="ghost" data-act="grade">تغيير الصف</button></section><div class="library-index">${subjectsFor(S.grade).map((sid,i)=>libraryRow(sid,i)).join('')}</div>`;
 }
 function vSubject(){
  const sid=V.subj,s=SUBJ[sid],T=teacherOf(sid),C=content(sid)[V.sem];
  const back=`<button class="iconbtn" data-act="back" aria-label="رجوع" style="height:auto;min-height:60px">${ic('chevR')}</button>`;
- const cb=contBanner();
- return `<div class="topbar">${back}${cb||`<div style="flex:1;align-self:center;font:800 18px var(--display)">${s.name}</div>`}</div>
- <section class="hero" style="--c:${s.c}"><div class="sphere">${ic(s.icon)}</div>
+ return `<div class="topbar">${back}<div class="route-crumb">المكتبة الدراسية / ${s.name}</div></div>
+ <section class="hero route-cover" style="--c:${s.c}"><div class="journey-kicker">مسار المادة</div>
   <div class="h"><h1>${s.name}</h1><span class="muted" style="font-weight:800;font-family:var(--display)">الصف ${S.grade}</span></div>
   <p>${s.d}</p>
   <div class="teacher"><div class="tav">${esc(T.name.replace(/^أ\.\s*/,'')[0]||'م')}</div><div class="t"><b>${esc(T.name)}</b><small>المؤهل العلمي:</small><small>${esc(T.qual)}</small></div>
   ${S.teacher?`<button class="iconbtn" data-act="editT" aria-label="تعديل بيانات المعلم">${ic('edit')}</button>`:`<button class="iconbtn" data-act="tinfo" aria-label="عن المعلم">${ic('info')}</button><button class="iconbtn" data-act="toast" data-m="خدمة المراسلة لم تُربط بعد" aria-label="راسل المعلم">${ic('chat')}</button>`}</div>
  </section>
  <div class="tabs" role="tablist"><button role="tab" aria-selected="${V.sem===1}" data-act="sem" data-v="1">الفصل الأول</button><button role="tab" aria-selected="${V.sem===2}" data-act="sem" data-v="2">الفصل الثاني</button></div>
- <div class="quick"><button data-act="notes"><span class="q">${ic('notes')}</span>مذكرات شاملة</button><button data-act="quiz"><span class="q">${ic('bubble')}</span>حافظ وفاهم؟</button><button data-act="marks"><span class="q">${ic('mark')}</span>مرجعك</button></div>
- <div class="sec-head"><h2>محتويات المادة</h2>${S.teacher?`<button class="pill-btn" data-act="addU">+ وحدة</button>`:''}</div>
- ${C.length?C.map(u=>{const a=u.lessons.length,d=u.lessons.filter(l=>isDone(l.id)).length,p=a?Math.round(d/a*100):0,open=V.open===u.id;
-  return `<div class="unit ${open?'open':''}"><button class="uhead" data-act="unit" data-id="${u.id}" aria-expanded="${open}">${ic('chevD','i chev')}<div class="t"><b>${esc(u.title)}</b><small>${a} دروس</small></div>${ring(p,open?'#fff':'var(--accent)')}</button>
-  ${open?`<div class="lessons">${u.lessons.map(l=>`<button class="lesson" data-act="lesson" data-s="${sid}" data-id="${l.id}"><span class="lt">${l.type==='video'?'<svg viewBox="0 0 24 24" style="fill:#fff;width:16px;height:16px"><path d="M8 5v14l11-7z"/></svg>':ic(typeIcon[l.type])}</span><span class="t">${esc(l.title)}<br><small>${typeName[l.type]} · ${esc(l.dur)}</small></span><span class="done ${isDone(l.id)?'on':''}">${isDone(l.id)?ic('check'):''}</span></button>`).join('')||'<div class="muted" style="padding:6px">لا توجد دروس بعد</div>'}</div>
+ <div class="quick"><button data-act="notes"><span class="q">${ic('notes')}</span>مكتبة المذكرات</button><button data-act="quiz"><span class="q">${ic('bubble')}</span>مختبر التدريب</button><button data-act="marks"><span class="q">${ic('mark')}</span>محفوظاتي</button></div>
+ <div class="sec-head"><h2>محطات التعلم</h2>${S.teacher?`<button class="pill-btn" data-act="addU">+ وحدة</button>`:''}</div>
+ ${C.length?C.map((u,idx)=>{const a=u.lessons.length,d=u.lessons.filter(l=>isDone(l.id)).length,p=a?Math.round(d/a*100):0,open=V.open===u.id;
+  return `<div class="unit route-unit ${open?'open':''}"><button class="uhead" data-act="unit" data-id="${u.id}" aria-expanded="${open}"><span class="route-step">${String(idx+1).padStart(2,'0')}</span><div class="t"><b>${esc(u.title)}</b><small>${d} من ${a} دروس</small><span class="library-progress"><i style="width:${p}%"></i></span></div>${ic('chevD','i chev')}</button>
+  ${open?`<div class="lessons">${u.lessons.map((l,step)=>`<button class="lesson" data-act="lesson" data-s="${sid}" data-id="${l.id}"><span class="lesson-step">${String(step+1).padStart(2,'0')}</span><span class="lt">${l.type==='video'?'<svg viewBox="0 0 24 24" style="fill:#fff;width:16px;height:16px"><path d="M8 5v14l11-7z"/></svg>':ic(typeIcon[l.type])}</span><span class="t">${esc(l.title)}<br><small>${typeName[l.type]} · ${esc(l.dur)}</small></span><span class="done ${isDone(l.id)?'on':''}">${isDone(l.id)?ic('check'):''}</span></button>`).join('')||'<div class="muted" style="padding:6px">لا توجد دروس بعد</div>'}</div>
   ${S.teacher?`<div class="tools"><button class="ghost" data-act="addL" data-u="${u.id}">+ درس</button><button class="ghost" data-act="renU" data-u="${u.id}">إعادة تسمية</button><button class="ghost danger" data-act="delU" data-u="${u.id}">${V.confirm==='u'+u.id?'اضغط للتأكيد':'حذف الوحدة'}</button></div>`:''}`:''}</div>`}).join(''):`<div class="empty">لا توجد وحدات في هذا الفصل${S.teacher?' – أضف وحدة من الزر أعلاه':''}</div>`}`;
 }
 function lessonActs(){const done=isDone(V.lesson),mk=!!S.marks[S.grade+'|'+V.lesson];return `<button class="btn ${done?'okb':'primary'}" data-act="done">${ic('check')} ${done?'تم الإنهاء':'تحديد كمكتمل'}</button><button class="btn" data-act="mark">${ic('mark')} ${mk?'محفوظ في مرجعك':'حفظ في مرجعك'}</button>`}
@@ -483,8 +532,8 @@ function vLesson(){
  else if(l.type==='quiz')media=`<div><div class="pb">${ic('quiz')}</div><b>${esc(l.title)}</b><div style="margin-top:12px"><button class="btn primary" data-act="quiz">ابدأ الاختبار</button></div></div>`;
  else if(l.url)media=`<div><div class="pb">${l.type==='pdf'?ic('file'):play}</div><a class="btn primary" href="${esc(l.url)}" target="_blank" rel="noopener">${l.type==='pdf'?'فتح الملف':'تشغيل الفيديو'} ${ic('link')}</a><div class="muted" style="font-size:13px;margin-top:8px">يفتح في نافذة جديدة</div></div>`;
  else media=`<div><div class="pb">${l.type==='pdf'?ic('file'):play}</div><b>${l.type==='pdf'?'الملف':'الفيديو'} قيد الإضافة</b><div class="muted" style="font-size:13px">${S.teacher?'أضف الرابط من زر التعديل بالأسفل':'سيضيفه المعلم قريبًا'}</div></div>`;
- return `<div class="topbar"><button class="iconbtn" data-act="toSubj" aria-label="رجوع">${ic('chevR')}</button><div style="flex:1;min-width:0;align-self:center"><div class="muted" style="font-size:13px">${s.name} · ${esc(u.title)}</div><h1 style="font-size:20px">${esc(l.title)}</h1></div></div>
- <div class="${pcls}" style="--c:${s.c}">${media}</div>${ylink}
+ return `<div class="study-label">استوديو الدراسة</div><div class="topbar"><button class="iconbtn" data-act="toSubj" aria-label="رجوع">${ic('chevR')}</button><div style="flex:1;min-width:0;align-self:center"><div class="muted" style="font-size:13px">${s.name} · ${esc(u.title)}</div><h1 style="font-size:20px">${esc(l.title)}</h1></div></div>
+ <section class="study-stage"><div class="study-meta"><span>الدرس ${f.idx+1} من ${u.lessons.length}</span><span>${esc(typeName[l.type])}</span></div><div class="${pcls}" style="--c:${s.c}">${media}</div>${ylink}</section>
  <div class="actions" id="lact">${lessonActs()}</div>
  <div class="card"><div class="row" style="justify-content:space-between"><span class="muted">النوع</span><b>${typeName[l.type]}</b></div><div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted">المدة / الحجم</span><b>${esc(l.dur)}</b></div><div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted">المعلم</span><b>${esc(teacherOf(sid).name)}</b></div></div>
  ${S.teacher?`<div class="actions"><button class="btn" data-act="editL">${ic('edit')} تعديل الدرس</button><button class="btn" data-act="delL" style="color:#fecaca">${ic('trash')} ${V.confirm==='l'+l.id?'اضغط للتأكيد':'حذف'}</button></div>`:''}
@@ -566,7 +615,7 @@ function render(){
  const map={home:vHome,subjects:vSubjects,subject:vSubject,lesson:vLesson,schedule:vSchedule,account:vAccount,studio:vStudio};
  document.getElementById('app').innerHTML=`<div class="brandbar"><div class="brandmark"><img src="durusi-icon.svg" alt="دروسي" style="width:100%;height:100%;object-fit:contain;border-radius:12px"></div><div class="brandcopy"><b>دروسي</b><small>رحلتك نحو التفوق</small></div><span class="brandtag">منصتك التعليمية</span></div>${map[V.view]()}`;
  const tab={home:'home',subject:'home',lesson:'home',subjects:'subjects',schedule:'schedule',account:'account',studio:'account'}[V.view];
- document.getElementById('nav').innerHTML=[['account','user','حسابي'],['schedule','cal','جدولي'],['subjects','grid','المواد'],['home','home','الرئيسية']].reverse().map(([v,i,t])=>`<button class="${tab===v?'on':''}" ${tab===v?'aria-current="page"':''} data-act="nav" data-v="${v}">${ic(i)}${t}</button>`).join('');
+ document.getElementById('nav').innerHTML=[['account','user','حسابي'],['schedule','cal','جدولي'],['subjects','book','مكتبتي'],['home','home','رحلتي']].reverse().map(([v,i,t])=>`<button class="${tab===v?'on':''}" ${tab===v?'aria-current="page"':''} data-act="nav" data-v="${v}">${ic(i)}${t}</button>`).join('');
 }
 function go(view,extra){Object.assign(V,{view,confirm:null},extra||{});closeSheet();render();window.scrollTo(0,0)}
 
