@@ -486,7 +486,7 @@ function contBanner(){
 }
 function vHome(){
  const subs=subjectsFor(S.grade), totals=subs.map(sid=>stats(sid)), total=totals.reduce((a,b)=>a+b.a,0), done=totals.reduce((a,b)=>a+b.d,0), percent=total?Math.round(done/total*100):0;
- const day=new Date().getDay(), today=S.schedule.filter(x=>x.day===(day+1)%7).slice().sort((a,b)=>a.time.localeCompare(b.time));
+ const day=new Date().getDay(), today=S.schedule.filter(x=>x.day===day).slice().sort((a,b)=>a.time.localeCompare(b.time));
  const cb=contBanner();
  return `<section class="journey-head"><div class="journey-kicker">رحلة التعلم · الصف ${S.grade}</div><div class="journey-title"><h1>خطوتك القادمة${S.name?'، '+esc(S.name):''}</h1><button class="iconbtn" data-act="skins" aria-label="ألوان المنصة">${ic('palette')}</button><button class="iconbtn" data-act="toast" data-m="لا توجد إشعارات جديدة" aria-label="الإشعارات">${ic('bell')}</button></div>
  <div class="journey-meter"><div><strong>${percent}%</strong><span>من رحلتك الدراسية</span></div><div class="journey-track" role="progressbar" aria-label="التقدم الدراسي" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><i style="width:${percent}%"></i></div><small>${done} درس مكتمل من ${total} · بيانات هذا الجهاز</small></div></section>
@@ -585,17 +585,17 @@ function closeSheet(){document.getElementById('layer').innerHTML=''}
 function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1900)}
 function notesSheet(){
  const C=content(V.subj)[V.sem];const items=[];C.forEach(u=>u.lessons.filter(l=>l.type==='pdf').forEach(l=>items.push({u,l})));
- sheet(`<h2>مذكرات شاملة – الفصل ${V.sem===1?'الأول':'الثاني'}</h2><p class="muted" style="margin:0 0 12px">ملخصات ومذكرات ${SUBJ[V.subj].name}</p>${items.length?items.map(x=>`<button class="item" data-act="lesson" data-s="${V.subj}" data-id="${x.l.id}"><span class="sicon" style="--c:var(--accent2)">${ic('file')}</span><div class="t"><b>${esc(x.l.title)}</b><small>${esc(x.u.title)} · ${esc(x.l.dur)}</small></div>${ic('chevL')}</button>`).join(''):'<div class="empty">لا توجد مذكرات في هذا الفصل</div>'}`);
+ sheet(`<h2>مكتبة المذكرات – الفصل ${V.sem===1?'الأول':'الثاني'}</h2><p class="muted" style="margin:0 0 12px">ملخصات ومذكرات ${SUBJ[V.subj].name}</p>${items.length?items.map(x=>`<button class="item" data-act="lesson" data-s="${V.subj}" data-id="${x.l.id}"><span class="sicon" style="--c:var(--accent2)">${ic('file')}</span><div class="t"><b>${esc(x.l.title)}</b><small>${esc(x.u.title)} · ${esc(x.l.dur)}</small></div>${ic('chevL')}</button>`).join(''):'<div class="empty">لا توجد مذكرات في هذا الفصل</div>'}`);
 }
 function marksSheet(){
  const items=[];const C=content(V.subj);[1,2].forEach(s=>C[s].forEach(u=>u.lessons.forEach(l=>{if(S.marks[S.grade+'|'+l.id])items.push({u,l})})));
- sheet(`<h2>مرجعك</h2><p class="muted" style="margin:0 0 12px">الدروس التي حفظتها للرجوع إليها</p>${items.length?items.map(x=>`<button class="item" data-act="lesson" data-s="${V.subj}" data-id="${x.l.id}"><span class="sicon" style="--c:var(--accent2)">${ic('mark')}</span><div class="t"><b>${esc(x.l.title)}</b><small>${esc(x.u.title)}</small></div>${ic('chevL')}</button>`).join(''):'<div class="empty">لم تحفظ أي درس بعد. اضغط «حفظ في مرجعك» داخل أي درس.</div>'}`);
+ sheet(`<h2>محفوظاتي</h2><p class="muted" style="margin:0 0 12px">الدروس التي حفظتها للرجوع إليها</p>${items.length?items.map(x=>`<button class="item" data-act="lesson" data-s="${V.subj}" data-id="${x.l.id}"><span class="sicon" style="--c:var(--accent2)">${ic('mark')}</span><div class="t"><b>${esc(x.l.title)}</b><small>${esc(x.u.title)}</small></div>${ic('chevL')}</button>`).join(''):'<div class="empty">لم تحفظ أي درس بعد. اضغط «حفظ في مرجعك» داخل أي درس.</div>'}`);
 }
 function quizSheet(){
  const Q=V.quiz; const bank=QB[V.subj]||QB.math;
  if(Q.i>=bank.length){sheet(`<h2>النتيجة</h2><div style="text-align:center;padding:20px 0"><div style="font:800 48px var(--display)">${Q.score}/${bank.length}</div><p class="muted">${Q.score===bank.length?'ممتاز! حافظ وفاهم 👏':Q.score>=bank.length/2?'جيد، راجع الأخطاء وحاول مرة أخرى':'راجع الدروس ثم أعد المحاولة'}</p></div><button class="btn primary" style="width:100%" data-act="quizRe">إعادة الاختبار</button>`);return}
  const [q,opts,ans]=bank[Q.i]; if(!Q.order)Q.order=opts.map((_,i)=>i).sort(()=>Math.random()-.5);
- sheet(`<div class="row" style="justify-content:space-between"><h2>حافظ وفاهم؟</h2><span class="muted">${Q.i+1} / ${bank.length}</span></div><p style="font-weight:700;font-size:18px;margin:10px 0" dir="auto">${esc(q)}</p>
+ sheet(`<div class="row" style="justify-content:space-between"><h2>مختبر التدريب</h2><span class="muted">${Q.i+1} / ${bank.length}</span></div><p style="font-weight:700;font-size:18px;margin:10px 0" dir="auto">${esc(q)}</p>
  ${Q.order.map(i=>`<button class="opt ${Q.pick!=null?(i===ans?'right':i===Q.pick?'wrong':''):''}" data-act="qpick" data-i="${i}" dir="auto">${esc(opts[i])}</button>`).join('')}
  ${Q.pick!=null?`<button class="btn primary" style="width:100%;margin-top:14px" data-act="qnext">${Q.i+1<bank.length?'السؤال التالي':'عرض النتيجة'}</button>`:''}`);
 }

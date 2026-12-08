@@ -23,7 +23,10 @@ async def main():
                 await pg.locator('[data-act=subj]').first.wait_for()
                 assert await pg.locator('.journey-meter').count()==1
                 assert await pg.locator('.library-row').count()>0
-                await pg.locator('[data-act=nav][data-v=subjects]').click()
+                await pg.evaluate("S.schedule=[{day:new Date().getDay(),time:'16:00',subj:'math',note:'موعد اليوم'},{day:(new Date().getDay()+1)%7,time:'17:00',subj:'math',note:'موعد الغد'}];render()")
+                assert await pg.locator('.day-stop').count()==1
+                assert await pg.locator('.day-stop').filter(has_text='موعد اليوم').count()==1
+                await pg.locator('#nav [data-act=nav][data-v=subjects]').click()
                 assert await pg.locator('.library-heading').count()==1
                 await pg.locator('[data-act=subj][data-s=math]').click()
                 assert await pg.locator('.route-unit').count()>0
