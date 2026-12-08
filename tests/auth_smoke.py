@@ -14,7 +14,7 @@ export const browserSessionPersistence={};
 export const setPersistence=async()=>{};
 export async function signInWithEmailAndPassword(a,email,pw){
  if(pw!=='test-password')throw {code:'auth/invalid-credential'};
- const u={uid:email==='owner@example.invalid'?'owner':'student',email,role:email==='owner@example.invalid'?'super_admin':'student'};
+ const u={uid:email==='owner@example.invalid'?'owner':email==='teacher@example.invalid'?'teacher':'student',email,role:email==='owner@example.invalid'?'super_admin':email==='teacher@example.invalid'?'teacher':'student'};
  sessionStorage.setItem(KEY,JSON.stringify(u));return {user:u};
 }
 export async function getIdTokenResult(u){return {claims:{durusiRole:u.role,email_verified:true}}}
@@ -128,6 +128,32 @@ async def main():
       await pg.locator('#login-panel').wait_for()
      assert await pg.locator('#owner-panel').is_hidden()
      assert await pg.evaluate("sessionStorage.getItem('mock-firebase-session')===null")
+    await pg.locator('#email').fill('teacher@example.invalid')
+    await pg.locator('#password').fill('test-password')
+    await pg.locator('#login').click()
+    await pg.locator('#signed-in').wait_for()
+    await pg.locator('a[href="workspace.html"]').click()
+    await pg.locator('#teacher-studio').click()
+    await pg.locator('#studio-editor').wait_for()
+    await pg.locator('#lesson-title').fill('درس معلم')
+    await pg.locator('#lesson-subject').fill('رياضيات')
+    await pg.locator('#lesson-unit').fill('الوحدة الأولى')
+    await pg.locator('#lesson-save').click()
+    await pg.locator('#lesson-list .draft-row').wait_for()
+    await pg.get_by_role('button',name='إرسال للمراجعة',exact=True).click()
+    await pg.locator('#lesson-list').get_by_text('بانتظار المراجعة',exact=False).wait_for()
+    await pg.locator('#studio-logout').click()
+    await pg.locator('#login-panel').wait_for()
+    await pg.locator('#email').fill('owner@example.invalid')
+    await pg.locator('#password').fill('test-password')
+    await pg.locator('#login').click()
+    await pg.locator('#signed-in').wait_for()
+    await pg.locator('a[href="admin.html"]').click()
+    await pg.locator('#admin-panel').wait_for()
+    await pg.locator('#review-studio').click()
+    await pg.get_by_role('button',name='اعتماد الوصف',exact=True).click()
+    await pg.locator('#lesson-list').get_by_text('معتمد للمحتوى فقط',exact=False).wait_for()
+    assert await pg.locator('#studio-editor').is_hidden()
     await context.close()
    await browser.close()
 if __name__=='__main__':

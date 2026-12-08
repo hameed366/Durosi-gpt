@@ -91,6 +91,35 @@ service cloud.firestore {
     && request.resource.data.updatedAt == request.time;
    allow delete: if false;
   }
+  function teacherOwn(d) {
+   return verified() && d.teacherUid == request.auth.uid && activeRole(request.auth.uid,'teacher');
+  }
+  function validLesson(d) {
+   return d.keys().hasAll(['teacherUid','title','subject','grade','unit','summary','state','createdAt','updatedAt'])
+    && d.keys().hasOnly(['teacherUid','title','subject','grade','unit','summary','state','createdAt','updatedAt'])
+    && d.teacherUid is string
+    && d.title is string && d.title.size() > 0 && d.title.size() <= 120
+    && d.subject is string && d.subject.size() > 0 && d.subject.size() <= 80
+    && d.grade is int && d.grade >= 6 && d.grade <= 12
+    && d.unit is string && d.unit.size() > 0 && d.unit.size() <= 100
+    && d.summary is string && d.summary.size() <= 2000
+    && d.state in ['draft','submitted','approved','rejected']
+    && d.createdAt is timestamp && d.updatedAt is timestamp;
+  }
+  match /durusiTeacherLessons/{id} {
+   allow get: if owner() || teacherOwn(resource.data);
+   allow list: if request.query.limit != null && request.query.limit <= 50 && (owner() || teacherOwn(resource.data));
+   allow create: if teacherOwn(request.resource.data) && validLesson(request.resource.data)
+    && request.resource.data.state == 'draft' && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time;
+   allow update: if validLesson(request.resource.data) && request.resource.data.updatedAt == request.time
+    && ((teacherOwn(resource.data) && teacherOwn(request.resource.data)
+      && resource.data.state in ['draft','rejected'] && request.resource.data.state in ['draft','submitted']
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','subject','grade','unit','summary','state','updatedAt']))
+     || (owner() && resource.data.state == 'submitted' && request.resource.data.state in ['approved','rejected']
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','updatedAt'])));
+   allow delete: if false;
+  }
   match /{document=**} { allow read, write: if false; }
  }
 }

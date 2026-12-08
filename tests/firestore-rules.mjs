@@ -98,5 +98,35 @@ try{
  await assertSucceeds(updateDoc(doc(owner,'durusiMembers','teacher'),{active:false,updatedAt:serverTimestamp()}));
  await assertFails(getDoc(link(teacher)));
  await assertFails(deleteDoc(link(owner)));
+ // Teacher lesson proposals are isolated and require manager review; approval is not publication.
+ await assertSucceeds(updateDoc(doc(owner,'durusiMembers','teacher'),{active:true,updatedAt:serverTimestamp()}));
+ const lesson=d=>doc(d,'durusiTeacherLessons','lesson1');
+ const proposal={teacherUid:'teacher',title:'درس تجريبي',subject:'رياضيات',grade:8,unit:'وحدة تجريبية',summary:'ملخص',state:'draft',createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+ await assertFails(setDoc(lesson(student),proposal));
+ await assertFails(setDoc(lesson(owner),proposal));
+ await assertFails(setDoc(lesson(teacher),{...proposal,state:'approved'}));
+ await assertFails(setDoc(lesson(teacher),{...proposal,videoUrl:'https://example.invalid/paid'}));
+ await assertSucceeds(setDoc(lesson(teacher),proposal));
+ await assertSucceeds(getDoc(lesson(teacher)));
+ await assertSucceeds(getDoc(lesson(owner)));
+ await assertFails(getDoc(lesson(student)));
+ const teacher2=db('teacher2','teacher');
+ await assertSucceeds(setDoc(doc(owner,'durusiMembers','teacher2'),{...grant,role:'teacher'}));
+ await assertFails(getDoc(lesson(teacher2)));
+ await assertFails(updateDoc(lesson(teacher2),{title:'تغيير',updatedAt:serverTimestamp()}));
+ await assertFails(getDocs(query(collection(teacher,'durusiTeacherLessons'),limit(50))));
+ await assertSucceeds(getDocs(query(collection(teacher,'durusiTeacherLessons'),where('teacherUid','==','teacher'),limit(50))));
+ await assertFails(updateDoc(lesson(teacher),{state:'approved',updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(lesson(teacher),{title:'عنوان جديد',state:'submitted',updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(lesson(teacher),{title:'تعديل بعد الإرسال',updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(lesson(owner),{title:'تعديل',state:'approved',updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(lesson(owner),{state:'rejected',updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(lesson(teacher),{state:'submitted',updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(lesson(owner),{state:'approved',updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(lesson(teacher),{state:'published',updatedAt:serverTimestamp()}));
+ await assertFails(getDoc(lesson(student)));
+ await assertFails(deleteDoc(lesson(owner)));
+ await assertSucceeds(updateDoc(doc(owner,'durusiMembers','teacher'),{active:false,updatedAt:serverTimestamp()}));
+ await assertFails(getDoc(lesson(teacher)));
  console.log('PASS: Firestore rule tests on local demo emulator only');
 }finally{await env.cleanup()}

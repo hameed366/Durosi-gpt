@@ -6,7 +6,7 @@
       "id": "functions_math",
       "title": "Functions, account flows, math correctness",
       "status": "BLOCKED",
-      "detail": "Three-role membership, assignment metadata and role workspace implemented; actual live rules, payment, protected video, grades and full account management remain blocked.",
+      "detail": "Teacher proposal studio and admin review implemented; no real publishing, paid media, grades, actual login or live deployment yet.",
       "evidence": []
     },
     {
@@ -48,7 +48,7 @@
       "id": "performance_security",
       "title": "Performance, security, privacy, offline",
       "status": "BLOCKED",
-      "detail": "Expanded relationship rules and mock UI tests pending. No production rule change. Test dependency audit still open.",
+      "detail": "Assignment emulator tests passed on previous head. New teacher proposal rules and UI tests pending. Production remains deny-all; test dependency audit open.",
       "evidence": []
     },
     {

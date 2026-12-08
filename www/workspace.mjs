@@ -12,6 +12,7 @@ async function load(){
   const f=await import('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js');
   const q=f.query(f.collection(f.getFirestore(instance),'durusiAssignments'),f.where(role==='teacher'?'teacherUid':'studentUid','==',u.uid),f.where('active','==',true),f.limit(50));
   const snap=await f.getDocsFromServer(q);
+  $('teacher-studio').hidden=role!=='teacher';
   $('workspace-title').textContent=role==='teacher'?'مساحة المعلم':'مساحة الطالب';
   $('links-title').textContent=role==='teacher'?'الطلاب المرتبطون':'المعلمون المرتبطون';
   const list=$('workspace-links');
