@@ -1,6 +1,6 @@
 {
   "name": "durusi-platform",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "دروسي - تطبيق iOS وAndroid وموقع PWA من قاعدة برمجية واحدة",
   "scripts": {
@@ -10,7 +10,7 @@
     "android:open": "npx cap open android",
     "ios:run": "npx cap run ios",
     "android:run": "npx cap run android",
-    "check": "node scripts/check.mjs && npm test",
+    "check": "node scripts/check.mjs && npm test && node --check www/cloud-account.mjs && node --check www/firebase-config.mjs",
     "web:preview": "python3 -m http.server 8080 --directory www",
     "android:apk:debug": "cd android && ./gradlew assembleDebug",
     "android:aab:release": "cd android && ./gradlew bundleRelease",

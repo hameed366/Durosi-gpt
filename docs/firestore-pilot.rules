@@ -1,0 +1,12 @@
+// PROPOSED ONLY. Do not deploy over existing rules without an inventory and emulator tests.
+// No client writes, no public records, no role creation by clients.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /durusiPilotProfiles/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

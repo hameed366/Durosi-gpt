@@ -18,3 +18,6 @@ Weekly itinerary starts today and includes all seven weekdays; per-day add, orig
 
 ## 1.3.0 — Durusi Pro integration
 Owner approved replacing default navy/gold with olive/ivory. Legacy five skins remain optional, with previous skin recorded; one-time visual-only migration retains durusi_v1 and all old fields. Pro night theme included. Six navigation areas and responsive desktop sidebar; integrated local lesson notes, filtered resources, completed practice history. Existing bank is generic practice, not a validated mastery assessment. Notes and results stay local and are included in existing backup; no real AI, cloud accounts, paid access or payment yet. Approved installation icon is unchanged; internal wordmark is provisional. Prior original-design PR remains unmerged; this branch supersedes it. Browser regression and real device/visual gates pending.
+
+## 1.4.0 — Firebase authentication-only pilot
+Web project config supplied by owner. Isolated explicit sign-in and password reset, in-memory session, no signup, no cloud student writes, no local role bridge, no billing changes. Existing local features preserved. Draft rules are documentation only; no live deployment. Test offline denial without contacting Firebase. Live auth, roles, data and real devices remain unverified.
