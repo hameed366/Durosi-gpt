@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'دروسي',
   webDir: 'www',
   bundledWebRuntime: false,
-  backgroundColor: '#081329',
+  backgroundColor: '#F7F5EF',
   ios: {
     contentInset: 'automatic',
     allowsLinkPreview: true

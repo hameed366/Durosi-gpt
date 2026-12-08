@@ -105,6 +105,8 @@ async def main():
                 assert await pg.locator('.studio-kpis').count()==1
 
                 await pg.locator('#nav [data-v=account]').click()
+                assert await pg.locator('[data-act=cloudLogout]').is_visible()
+                assert '1.4.0' in await pg.locator('#app').inner_text()
                 await pg.locator('a[href="cloud-account.html"]').click()
                 await pg.locator('#cloud-login').wait_for()
                 await pg.locator('#email').fill('pilot@example.invalid')

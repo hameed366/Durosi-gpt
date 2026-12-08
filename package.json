@@ -10,7 +10,7 @@
     "android:open": "npx cap open android",
     "ios:run": "npx cap run ios",
     "android:run": "npx cap run android",
-    "check": "node scripts/check.mjs && npm test && node --check www/cloud-account.mjs && node --check www/firebase-config.mjs && node --check www/cloud-roles.mjs",
+    "check": "node scripts/check.mjs && npm test && node --check www/cloud-account.mjs && node --check www/firebase-config.mjs && node --check www/cloud-roles.mjs && node --check www/cloud-client.mjs",
     "web:preview": "python3 -m http.server 8080 --directory www",
     "android:apk:debug": "cd android && ./gradlew assembleDebug",
     "android:aab:release": "cd android && ./gradlew bundleRelease",
