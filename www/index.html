@@ -724,7 +724,7 @@ document.addEventListener('click',e=>{
  const sid=V.subj;
  switch(a){
   case 'nav':go(el.dataset.v);break;
-  case 'cloudLogout':{el.disabled=true;import('./cloud-client.mjs').then(m=>m.logout()).then(()=>{const n=document.getElementById('cloud-status');if(n)n.textContent='تم تسجيل الخروج من الحساب السحابي. بيانات الجهاز محفوظة.';toast('تم تسجيل الخروج')}).catch(()=>{toast('تعذر التحقق من تسجيل الخروج؛ تحقق من الاتصال')}).finally(()=>{el.disabled=false});break}
+  case 'cloudLogout':{el.disabled=true;import('./cloud-client.mjs').then(m=>{if(!m.cloudConfigured){toast('الحساب السحابي غير مرتبط بمشروع مستقل');return false}return m.logout().then(()=>true)}).then(ok=>{if(!ok)return;const n=document.getElementById('cloud-status');if(n)n.textContent='تم تسجيل الخروج من الحساب السحابي. بيانات الجهاز محفوظة.';toast('تم تسجيل الخروج')}).catch(()=>{toast('تعذر التحقق من تسجيل الخروج؛ تحقق من الاتصال')}).finally(()=>{el.disabled=false});break}
   case 'libraryFilter':V.libraryFilter=el.dataset.v;render();break;
   case 'startPractice':if(QB[el.dataset.s]){V.subj=el.dataset.s;V.quiz={i:0,score:0,pick:null};quizSheet()}break;
   case 'studio':if(S.teacher)go('studio',{sem:1});break;

@@ -24,3 +24,6 @@ Web project config supplied by owner. Isolated explicit sign-in and password res
 
 ## Hameed Math AI Engine v2.3.0 policy
 Personality: editorial study-desk; domain education. Pinned private engine source, project policy and fail-closed eight-item release gate. No proprietary engine files are committed to this public repo. Current blockers explicitly recorded; mock Firebase account/role/logout regression and existing browser suite required, alongside actual private engine execution and real-device evidence. No commercial release claimed.
+
+## Firebase isolation correction
+Owner reported the prior project also serves another app. Removed active configuration in the unmerged development branch; fail closed before SDK import; provisioning disabled; auth UI disabled until dedicated project config is verified. Existing Google project and users untouched. Tests use a fake isolated config only. Production release remains blocked.

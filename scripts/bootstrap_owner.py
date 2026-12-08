@@ -2,9 +2,11 @@
 Never distribute credentials or run from a client. Default: inspect without writing.
 """
 import argparse
+PROJECT = None  # Set only to the newly approved, dedicated Firebase project.
+if not PROJECT or PROJECT == "durusi-8ad89":
+    raise SystemExit("BLOCKED: a dedicated Durusi project is required. No Firebase request made.")
 import firebase_admin
 from firebase_admin import auth
-PROJECT = "durusi-8ad89"
 p = argparse.ArgumentParser()
 p.add_argument("--uid", required=True)
 p.add_argument("--confirm-uid", help="Required for writes; re-enter exact target UID")

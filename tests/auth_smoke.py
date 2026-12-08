@@ -5,6 +5,7 @@ from playwright.async_api import async_playwright
 ROOT=Path(__file__).resolve().parent.parent
 URL='http://127.0.0.1:8766/'
 APP="export const getApps=()=>[];export const initializeApp=(c,n)=>({name:n});"
+CONFIG="export const dedicatedProjectId=\"durusi-test-isolated\";export const firebaseConfig={projectId:dedicatedProjectId,authDomain:dedicatedProjectId+\".firebaseapp.com\",apiKey:\"fake-key-for-mocked-transport-only\",appId:\"1:123:web:abc\"};"
 AUTH="""const KEY='mock-firebase-session';
 const read=()=>JSON.parse(sessionStorage.getItem(KEY)||'null');
 const auth={get currentUser(){return read()},authStateReady:async()=>{}};
@@ -28,7 +29,8 @@ async def main():
     context=await browser.new_context(viewport={'width':width,'height':height},service_workers='block')
     async def route(r):
      u=r.request.url
-     if u.endswith('/firebase-app.js'): await r.fulfill(status=200,content_type='text/javascript',body=APP,headers={'Access-Control-Allow-Origin':'*'})
+     if u.endswith('/firebase-config.mjs'): await r.fulfill(status=200,content_type='text/javascript',body=CONFIG)
+     elif u.endswith('/firebase-app.js'): await r.fulfill(status=200,content_type='text/javascript',body=APP,headers={'Access-Control-Allow-Origin':'*'})
      elif u.endswith('/firebase-auth.js'): await r.fulfill(status=200,content_type='text/javascript',body=AUTH,headers={'Access-Control-Allow-Origin':'*'})
      elif u.startswith(URL): await r.continue_()
      else: await r.abort()
