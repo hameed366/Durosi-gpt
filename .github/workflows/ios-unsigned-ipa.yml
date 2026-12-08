@@ -1,14 +1,7 @@
-name: Build iOS Device IPA (unsigned)
+name: Legacy iOS build (manual diagnostic)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'www/**'
-      - 'package*.json'
-      - 'capacitor.config.ts'
-      - '.github/workflows/ios-unsigned-ipa.yml'
 
 permissions:
   contents: read
@@ -32,10 +25,14 @@ jobs:
         run: |
           npx cap add ios
           npx cap sync ios
+      - name: Generate native app icon from approved Durusi branding
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts sharp
+          node scripts/generate-native-icons.cjs
       - name: Build for physical iPhone and iPad (without signing)
         run: |
           xcodebuild \
-            -project ios/App/App.xcodeproj \
+            -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
