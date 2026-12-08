@@ -35,6 +35,8 @@ try{
  await assertFails(setDoc(doc(owner,'durusiMembers','owner'),grant));
  await assertFails(setDoc(doc(owner,'durusiMembers','elevated'),{...grant,role:'super_admin'}));
  await assertFails(setDoc(doc(owner,'durusiMembers','unexpected'),{...grant,email:'fixture@example.invalid'}));
+ await assertFails(setDoc(doc(owner,'durusiMembers','bad uid'),grant));
+ await assertFails(setDoc(doc(owner,'durusiMembers','inactive'),{...grant,active:false}));
  await assertSucceeds(setDoc(membership(owner),grant));
  await assertSucceeds(getDoc(membership(student)));
  await assertSucceeds(getDocs(query(collection(owner,'durusiMembers'),limit(50))));

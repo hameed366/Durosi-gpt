@@ -48,7 +48,7 @@
       "id": "performance_security",
       "title": "Performance, security, privacy, offline",
       "status": "BLOCKED",
-      "detail": "Prior draft rules passed; expanded membership rules and UI tests await results. Live rules deny all.",
+      "detail": "Membership UI passed mocked browser CI, emulator compilation failed in run 48176053898; fixed malformed block; retest required. Dependency audit also reported vulnerabilities in the test toolchain. Live rules remain deny-all.",
       "evidence": []
     },
     {
