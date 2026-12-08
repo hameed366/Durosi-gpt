@@ -14,6 +14,39 @@ service cloud.firestore {
     && get(/databases/$(database)/documents/durusiMembers/$(request.auth.uid)).data.active == true
     && get(/databases/$(database)/documents/durusiMembers/$(request.auth.uid)).data.role in ['teacher','student']));
   }
+  function activeRole(uid,role) {
+   return exists(/databases/$(database)/documents/durusiMembers/$(uid))
+    && get(/databases/$(database)/documents/durusiMembers/$(uid)).data.active == true
+    && get(/databases/$(database)/documents/durusiMembers/$(uid)).data.role == role;
+  }
+  function ownLink(d) {
+   return verified() && d.active == true &&
+    ((d.teacherUid == request.auth.uid && activeRole(request.auth.uid,'teacher'))
+    || (d.studentUid == request.auth.uid && activeRole(request.auth.uid,'student')));
+  }
+  function validLink(id,d) {
+   return d.keys().hasAll(['teacherUid','studentUid','active','createdBy','createdAt','updatedAt'])
+    && d.keys().hasOnly(['teacherUid','studentUid','active','createdBy','createdAt','updatedAt'])
+    && d.teacherUid is string && d.studentUid is string
+    && d.teacherUid.matches('^[A-Za-z0-9_-]{1,128}$')
+    && d.studentUid.matches('^[A-Za-z0-9_-]{1,128}$')
+    && d.teacherUid != d.studentUid && id == d.teacherUid+'~'+d.studentUid
+    && d.active is bool && d.createdBy is string && d.createdAt is timestamp && d.updatedAt is timestamp;
+  }
+  match /durusiAssignments/{id} {
+   allow get: if owner() || ownLink(resource.data);
+   allow list: if request.query.limit != null && request.query.limit <= 50 && (owner() || ownLink(resource.data));
+   allow create: if owner() && validLink(id,request.resource.data)
+    && request.resource.data.active == true
+    && activeRole(request.resource.data.teacherUid,'teacher') && activeRole(request.resource.data.studentUid,'student')
+    && request.resource.data.createdBy == request.auth.uid
+    && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+   allow update: if owner() && validLink(id,request.resource.data)
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active','updatedAt'])
+    && (!request.resource.data.active || (activeRole(request.resource.data.teacherUid,'teacher') && activeRole(request.resource.data.studentUid,'student')))
+    && request.resource.data.updatedAt == request.time;
+   allow delete: if false;
+  }
   function validMember(d) {
    return d.keys().hasAll(['role','active','createdBy','createdAt','updatedAt'])
     && d.keys().hasOnly(['role','active','createdBy','createdAt','updatedAt'])

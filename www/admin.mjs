@@ -2,7 +2,7 @@ import {getClient,hint,logout} from './cloud-client.mjs';
 import {readRole,roleLabel} from './cloud-roles.mjs';
 const $=id=>document.getElementById(id);
 const status=(s,error=false)=>{$('admin-status').textContent=s;$('admin-status').dataset.error=String(error)};
-let api,db,user,editing=null,items=[],members=[],busy=false,sessionOK=false;
+let api,db,user,editing=null,items=[],members=[],assignments=[],busy=false,sessionOK=false;
 function lock(v){busy=v;for(const b of document.querySelectorAll('#admin-panel button,#admin-panel input,#admin-panel select'))b.disabled=v}
 function clear(){editing=null;$('draft-form').reset();$('editor-title').textContent='مسودة جديدة';$('cancel-edit').hidden=true}
 function button(label,action){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',action);return b}
@@ -13,7 +13,7 @@ async function verify(){
  if(t.claims.email_verified!==true||readRole(t.claims)!=='super_admin')throw new Error('denied');
  user=u;return u;
 }
-function deny(){sessionOK=false;items=[];members=[];$('draft-list').replaceChildren();$('member-list').replaceChildren();$('member-form').reset();clear();$('admin-panel').hidden=true;status('الدخول مخصص للمدير العام الموثق. عد إلى صفحة الحساب.',true)}
+function deny(){sessionOK=false;items=[];members=[];assignments=[];$('assignment-list').replaceChildren();$('assignment-form').reset();$('draft-list').replaceChildren();$('member-list').replaceChildren();$('member-form').reset();clear();$('admin-panel').hidden=true;status('الدخول مخصص للمدير العام الموثق. عد إلى صفحة الحساب.',true)}
 function render(){
  const list=$('draft-list');list.replaceChildren();
  $('draft-count').textContent='عدد السجلات المعروضة: '+new Intl.NumberFormat('ar-KW-u-nu-arab').format(items.length)+' (حتى ٥٠)';
@@ -43,14 +43,24 @@ function renderMembers(){
   row.append(uid,detail,controls);list.append(row);
  }
 }
+function renderAssignments(){
+ const list=$('assignment-list');list.replaceChildren();
+ if(!assignments.length){list.textContent='لا توجد روابط.';return}
+ for(const l of assignments){
+  const row=document.createElement('article');row.className='draft-row';
+  const p=document.createElement('p');p.textContent='معلم: '+l.teacherUid+' · طالب: '+l.studentUid+' · '+(l.active?'نشط':'موقوف');
+  row.append(p,button(l.active?'إيقاف الربط':'استعادة الربط',()=>{if(confirm('تأكيد تغيير حالة الربط؟'))mutate(async()=>api.updateDoc(api.doc(db,'durusiAssignments',l.id),{active:!l.active,updatedAt:api.serverTimestamp()}))}));list.append(row);
+ }
+}
 async function refresh(){
  const q=api.query(api.collection(db,'durusiAdminDrafts'),api.orderBy('updatedAt','desc'),api.limit(50));
  const snap=await api.getDocsFromServer(q);
  items=snap.docs.map(d=>({...d.data(),id:d.id}));render();
  const ms=await api.getDocsFromServer(api.query(api.collection(db,'durusiMembers'),api.orderBy('updatedAt','desc'),api.limit(50)));members=ms.docs.map(d=>({...d.data(),id:d.id}));renderMembers();
+ const ls=await api.getDocsFromServer(api.query(api.collection(db,'durusiAssignments'),api.orderBy('updatedAt','desc'),api.limit(50)));assignments=ls.docs.map(d=>({...d.data(),id:d.id}));renderAssignments();
 }
 function showError(e){
- if(e?.code==='permission-denied'){items=[];members=[];$('draft-list').replaceChildren();$('member-list').replaceChildren();status('قاعدة البيانات رفضت الوصول؛ قواعد الحماية الجديدة لم تُعتمد أو انتهت الصلاحية. لم يُنشر أي تعديل.',true)}
+ if(e?.code==='permission-denied'){items=[];members=[];assignments=[];$('assignment-list').replaceChildren();$('draft-list').replaceChildren();$('member-list').replaceChildren();status('قاعدة البيانات رفضت الوصول؛ قواعد الحماية الجديدة لم تُعتمد أو انتهت الصلاحية. لم يُنشر أي تعديل.',true)}
  else status('تعذر تأكيد العملية من الخادم. حدّث السجل قبل إعادة المحاولة.',true);
 }
 async function mutate(fn){if(busy||!sessionOK)return;lock(true);try{try{await verify()}catch(e){deny();return}await fn();await refresh();status('تمت العملية وتحديث السجل من الخادم.')}catch(e){showError(e)}finally{lock(false)}}
@@ -63,6 +73,18 @@ $('member-form').addEventListener('submit',e=>{
  const existing=await api.getDocFromServer(ref);if(existing.exists())throw new Error('Membership exists; use existing record.');
  await api.setDoc(ref,{role,active:true,createdBy:user.uid,createdAt:api.serverTimestamp(),updatedAt:api.serverTimestamp()});
  $('member-form').reset()});
+});
+$('assignment-form').addEventListener('submit',e=>{
+ e.preventDefault();if(busy||!sessionOK)return;
+ const teacherUid=$('teacher-uid').value.trim(),studentUid=$('student-uid').value.trim();
+ if(![teacherUid,studentUid].every(x=>/^[A-Za-z0-9_-]{1,128}$/.test(x))||teacherUid===studentUid||!$('assignment-confirm').checked){status('تحقق من المعرّفين والموافقة.',true);return}
+ mutate(async()=>{
+  const ref=api.doc(db,'durusiAssignments',teacherUid+'~'+studentUid);
+  if((await api.getDocFromServer(ref)).exists())throw new Error('Existing link');
+  const [t,s]=await Promise.all([teacherUid,studentUid].map(uid=>api.getDocFromServer(api.doc(db,'durusiMembers',uid))));
+  if(!t.exists()||!s.exists()||t.data().role!=='teacher'||s.data().role!=='student'||t.data().active!==true||s.data().active!==true)throw new Error('Invalid membership');
+  await api.setDoc(ref,{teacherUid,studentUid,active:true,createdBy:user.uid,createdAt:api.serverTimestamp(),updatedAt:api.serverTimestamp()});$('assignment-form').reset();
+ });
 });
 $('member-refresh').addEventListener('click',()=>mutate(async()=>{}));
 $('cancel-edit').addEventListener('click',clear);

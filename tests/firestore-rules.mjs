@@ -1,5 +1,5 @@
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
-import {doc,collection,setDoc,getDoc,getDocs,query,limit,updateDoc,deleteDoc,serverTimestamp} from 'firebase/firestore';
+import {doc,collection,setDoc,getDoc,getDocs,query,limit,where,updateDoc,deleteDoc,serverTimestamp} from 'firebase/firestore';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const projectId='demo-durusi-rules';
@@ -71,5 +71,32 @@ try{
  });
  await assertFails(getDoc(doc(guardian,'durusiPilotProfiles','guardian')));
  await assertSucceeds(getDoc(doc(owner,'durusiMembers','guardian')));
+ // Explicit teacher/student links expose only the relationship metadata, not profiles or grades.
+ await assertSucceeds(updateDoc(membership(owner),{role:'student',updatedAt:serverTimestamp()}));
+ await assertSucceeds(setDoc(doc(owner,'durusiMembers','teacher'),{...grant,role:'teacher'}));
+ const link=d=>doc(d,'durusiAssignments','teacher~student');
+ const assignment={teacherUid:'teacher',studentUid:'student',active:true,createdBy:'owner',createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+ await assertFails(setDoc(link(teacher),assignment));
+ await assertFails(setDoc(doc(owner,'durusiAssignments','wrong'),assignment));
+ await assertFails(setDoc(doc(owner,'durusiAssignments','teacher~other'),{...assignment,studentUid:'other'}));
+ await assertSucceeds(setDoc(link(owner),assignment));
+ await assertSucceeds(getDoc(link(teacher)));
+ await assertSucceeds(getDoc(link(student)));
+ await assertSucceeds(getDocs(query(collection(teacher,'durusiAssignments'),where('teacherUid','==','teacher'),where('active','==',true),limit(50))));
+ await assertSucceeds(getDocs(query(collection(student,'durusiAssignments'),where('studentUid','==','student'),where('active','==',true),limit(50))));
+ await assertFails(getDocs(query(collection(teacher,'durusiAssignments'),limit(50))));
+ await assertFails(getDocs(query(collection(student,'durusiAssignments'),where('studentUid','==','student'),limit(50))));
+ for(const d of [other,guardian,anon,unverified])await assertFails(getDoc(link(d)));
+ await assertFails(updateDoc(link(teacher),{active:false,updatedAt:serverTimestamp()}));
+ await assertFails(getDoc(doc(teacher,'durusiPilotProfiles','student')));
+ await assertSucceeds(updateDoc(link(owner),{active:false,updatedAt:serverTimestamp()}));
+ await assertFails(getDoc(link(student)));
+ await assertSucceeds(updateDoc(doc(owner,'durusiMembers','teacher'),{active:false,updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(link(owner),{active:true,updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(doc(owner,'durusiMembers','teacher'),{active:true,updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(link(owner),{active:true,updatedAt:serverTimestamp()}));
+ await assertSucceeds(updateDoc(doc(owner,'durusiMembers','teacher'),{active:false,updatedAt:serverTimestamp()}));
+ await assertFails(getDoc(link(teacher)));
+ await assertFails(deleteDoc(link(owner)));
  console.log('PASS: Firestore rule tests on local demo emulator only');
 }finally{await env.cleanup()}

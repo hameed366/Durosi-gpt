@@ -6,7 +6,7 @@
       "id": "functions_math",
       "title": "Functions, account flows, math correctness",
       "status": "BLOCKED",
-      "detail": "Owner-approved three-role scope implemented. Live login, live rules, Auth CRUD and teacher-student assignment remain unverified or incomplete.",
+      "detail": "Three-role membership, assignment metadata and role workspace implemented; actual live rules, payment, protected video, grades and full account management remain blocked.",
       "evidence": []
     },
     {
@@ -48,7 +48,7 @@
       "id": "performance_security",
       "title": "Performance, security, privacy, offline",
       "status": "BLOCKED",
-      "detail": "Three-role rules deny retired guardian claims and memberships. New emulator and browser tests pending; live rules unchanged; test-toolchain vulnerabilities still require review.",
+      "detail": "Expanded relationship rules and mock UI tests pending. No production rule change. Test dependency audit still open.",
       "evidence": []
     },
     {

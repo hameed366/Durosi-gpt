@@ -25,9 +25,9 @@ STORE="""const read=()=>JSON.parse(sessionStorage.getItem('mock-durusi-db')||'{}
 export const getFirestore=()=>({});
 export const collection=(db,name)=>name;
 export const doc=(db,name,id)=>({name,id});
-export const orderBy=()=>({});export const limit=()=>({});export const query=(...a)=>a;
+export const where=(field,op,value)=>({field,op,value});export const orderBy=()=>({});export const limit=()=>({});export const query=(...a)=>a;
 export const serverTimestamp=()=>Date.now();
-export async function getDocsFromServer(q){return {docs:Object.entries(read()[q[0]]||{}).map(([id,data])=>({id,data:()=>data}))}}
+export async function getDocsFromServer(q){return {docs:Object.entries(read()[q[0]]||{}).filter(([id,data])=>q.slice(1).filter(x=>x.field).every(x=>data[x.field]===x.value)).map(([id,data])=>({id,data:()=>data}))}}
 export async function getDocFromServer(ref){const d=read()[ref.name]?.[ref.id];return {exists:()=>!!d,data:()=>d}}
 export async function setDoc(ref,data){const all=read();(all[ref.name]||={})[ref.id]=data;write(all)}
 export async function addDoc(c,data){const id=String(Date.now())+'-'+(++next);await setDoc({name:c,id},data)}
@@ -95,6 +95,16 @@ async def main():
       await pg.get_by_role('button',name='استعادة العضوية',exact=True).wait_for()
       await pg.get_by_role('button',name='استعادة العضوية',exact=True).click()
       await pg.get_by_role('button',name='تعليق العضوية',exact=True).wait_for()
+      await pg.locator('#member-uid').fill('teacher')
+      await pg.locator('#member-role').select_option('teacher')
+      await pg.locator('#member-confirm').check()
+      await pg.locator('#member-save').click()
+      await pg.locator('#member-list .draft-row').nth(1).wait_for()
+      await pg.locator('#teacher-uid').fill('teacher')
+      await pg.locator('#student-uid').fill('student')
+      await pg.locator('#assignment-confirm').check()
+      await pg.locator('#assignment-save').click()
+      await pg.locator('#assignment-list .draft-row').wait_for()
       await pg.locator('a[href="cloud-account.html"]').click()
       await pg.locator('#signed-in').wait_for()
       await pg.locator('a[href="index.html"]').click()
@@ -106,6 +116,9 @@ async def main():
       await pg.locator('#login-panel').wait_for()
      else:
       assert 'الطالب' in await pg.locator('#cloud-role').inner_text()
+      await pg.locator('a[href="workspace.html"]').click()
+      await pg.locator('#workspace-panel').wait_for()
+      assert 'teacher' in await pg.locator('#workspace-links').inner_text()
       await pg.goto(URL+'admin.html')
       await pg.wait_for_function("document.getElementById('admin-status').dataset.error==='true'")
       assert await pg.locator('#admin-panel').is_hidden()
