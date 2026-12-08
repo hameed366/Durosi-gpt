@@ -25,5 +25,6 @@ assert.ok(!html.includes("SITE+'player.html'"), 'missing player.html referenced'
 const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
 for (const [,code] of scripts) { if (code.trim()) new (await import('node:vm')).Script(code); }
 new (await import('node:vm')).Script(sw);
-console.log(`PASS: ${scripts.length} inline scripts, PWA assets, 5 themes, storage compatibility, offline content`);
+assert.ok(html.includes('data-skin="pro"')&&html.includes('data-skin="pro-night"'),'Pro skins missing');
+console.log(`PASS: ${scripts.length} inline scripts, PWA assets, 7 themes, storage compatibility, offline content`);
 console.warn('NOTICE: teacher PIN is client-side; do not use as secure authentication.');

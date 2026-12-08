@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "دروسي | رحلتك نحو التفوق",
+  "name": "دروسي | من التعلّم إلى الإتقان",
   "short_name": "دروسي",
   "description": "منصتك التعليمية لتنظيم الدروس ومتابعة تقدمك الدراسي",
   "lang": "ar",
@@ -9,8 +9,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#081329",
-  "theme_color": "#081329",
+  "background_color": "#F7F5EF",
+  "theme_color": "#344E3C",
   "icons": [
     {
       "src": "durusi-icon.svg",

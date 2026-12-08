@@ -22,6 +22,9 @@ async def main():
                 await pg.goto(URL)
                 await pg.locator('[data-act=subj]').first.wait_for()
                 assert await pg.locator('.journey-meter').count()==1
+                assert await pg.locator('html').get_attribute('data-skin')=='pro'
+                assert await pg.locator('#nav button').count()==6
+                assert await pg.evaluate("JSON.parse(localStorage.getItem('durusi_v1')).previousSkin==='gold'")
                 assert await pg.locator('.library-row').count()>0
                 await pg.evaluate("S.schedule=[{day:new Date().getDay(),time:'16:00',subj:'math',note:'موعد اليوم'},{day:(new Date().getDay()+1)%7,time:'17:00',subj:'math',note:'موعد الغد'}];render()")
                 assert await pg.locator('.day-stop').count()==1
@@ -33,6 +36,15 @@ async def main():
                 await pg.locator('.uhead').first.click()
                 await pg.locator('.lesson').first.click()
                 assert await pg.locator('.study-stage').count()==1
+                await pg.locator('#lessonNote').fill('ملاحظتي التجريبية')
+                await pg.locator('#lessonNoteForm button').click()
+                assert await pg.evaluate("Object.values(JSON.parse(localStorage.getItem('durusi_v1')).studyNotes).includes('ملاحظتي التجريبية')")
+                await pg.locator('[data-act=mark]').click()
+                await pg.locator('#nav [data-v=library]').click()
+                await pg.locator('[data-act=libraryFilter][data-v=saved]').click()
+                assert await pg.locator('.resource-row').count()==1
+                await pg.locator('.resource-row').click()
+                assert await pg.locator('#lessonNote').input_value()=='ملاحظتي التجريبية'
                 await pg.locator('[data-act=toSubj]').click()
                 await pg.locator('[data-act=quiz]').click()
                 assert await pg.locator('.training-steps').count()==1
@@ -40,6 +52,14 @@ async def main():
                 assert await pg.locator('[data-act=qpick]:disabled').count()>0
                 await pg.locator('[data-act=qnext]').click()
                 await pg.locator('.veil').click(position={'x':5,'y':5})
+                await pg.locator('#nav [data-v=tests]').click()
+                await pg.locator('[data-act=startPractice][data-s=math]').click()
+                while await pg.locator('[data-act=qpick]').count():
+                    await pg.locator('[data-act=qpick]').first.click()
+                    await pg.locator('[data-act=qnext]').click()
+                await pg.locator('[data-act=trainingExit]').click()
+                assert await pg.locator('.practice-record').count()==1
+                assert await pg.evaluate("JSON.parse(localStorage.getItem('durusi_v1')).practiceLog.length===1")
                 await pg.locator('#nav [data-act=nav][data-v=schedule]').click()
                 assert await pg.locator('.week-day').count()==7
                 assert await pg.locator('.week-today .week-stop').count()==1
@@ -54,10 +74,10 @@ async def main():
                 assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                 await pg.screenshot(path=str(OUT/f'{engine.name}-{width}-schedule.png'),full_page=True)
                 await pg.locator('#nav [data-act=nav][data-v=home]').click()
-                for skin in ('gold','ocean','aurora','royal','sunset'):
+                for skin in ('pro','pro-night','gold','ocean','aurora','royal','sunset'):
                     await pg.evaluate("(skin)=>{S.skin=skin;applySkin();render()}",skin)
                     assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),(engine.name,width,skin,'home')
-                await pg.evaluate("S.skin='gold';applySkin();render()")
+                await pg.evaluate("S.skin='pro';applySkin();render()")
                 await pg.screenshot(path=str(OUT/f'{engine.name}-{width}-student.png'),full_page=True)
                 await pg.locator('[data-act=nav][data-v=account]').click()
                 assert await pg.locator('[data-act=studio]').count()==0
