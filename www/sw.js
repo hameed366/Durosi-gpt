@@ -1,8 +1,8 @@
-const CACHE_NAME = 'durusi-shell-v14-platform';
+const CACHE_NAME = 'durusi-shell-v15-platform';
 const APP_SHELL = [
   './', './index.html', './privacy.html', './manifest.json', './durusi-icon.svg',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png',
-  './apple-touch-icon.png', './content.json', './cloud-account.html', './cloud-account.mjs', './firebase-config.mjs', './cloud-roles.mjs', './cloud-client.mjs', './cloud-project.mjs', './admin.html', './admin.css', './admin.mjs'
+  './apple-touch-icon.png', './content.json', './cloud-account.html', './cloud-account.mjs', './firebase-config.mjs', './cloud-roles.mjs', './cloud-client.mjs', './cloud-project.mjs', './admin.html', './admin.css', './admin.mjs', './cloud-membership.mjs'
 ];
 const SCOPE = new URL(self.registration.scope);
 const SHELL_PATHS = new Set(APP_SHELL.map(p => new URL(p,SCOPE).pathname));

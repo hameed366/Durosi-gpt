@@ -29,8 +29,33 @@ try{
  }
  await assertFails(updateDoc(ref(owner),{createdBy:'student',updatedAt:serverTimestamp()}));
  await assertFails(updateDoc(ref(owner),{state:'published',updatedAt:serverTimestamp()}));
+ const membership=d=>doc(d,'durusiMembers','student');
+ const grant={role:'student',active:true,createdBy:'owner',createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+ await assertFails(setDoc(membership(student),grant));
+ await assertFails(setDoc(doc(owner,'durusiMembers','owner'),grant));
+ await assertFails(setDoc(doc(owner,'durusiMembers','elevated'),{...grant,role:'super_admin'}));
+ await assertFails(setDoc(doc(owner,'durusiMembers','unexpected'),{...grant,email:'fixture@example.invalid'}));
+ await assertSucceeds(setDoc(membership(owner),grant));
+ await assertSucceeds(getDoc(membership(student)));
+ await assertSucceeds(getDocs(query(collection(owner,'durusiMembers'),limit(50))));
+ await assertFails(getDocs(collection(owner,'durusiMembers')));
+ for(const d of [teacher,guardian,other,unverified,anon])await assertFails(getDoc(membership(d)));
+ for(const d of [teacher,student,guardian,other,unverified,anon]){
+  await assertFails(getDocs(query(collection(d,'durusiMembers'),limit(50))));
+  await assertFails(updateDoc(membership(d),{role:'teacher',updatedAt:serverTimestamp()}));
+ }
+ await assertFails(updateDoc(membership(owner),{role:'super_admin',updatedAt:serverTimestamp()}));
+ await assertFails(updateDoc(membership(owner),{createdBy:'student',updatedAt:serverTimestamp()}));
+ await assertFails(deleteDoc(membership(owner)));
  await env.withSecurityRulesDisabled(async c=>setDoc(doc(c.firestore(),'durusiPilotProfiles','student'),{displayName:'Fixture'}));
  await assertSucceeds(getDoc(doc(student,'durusiPilotProfiles','student')));
+ await assertSucceeds(updateDoc(membership(owner),{active:false,updatedAt:serverTimestamp()}));
+ await assertFails(getDoc(doc(student,'durusiPilotProfiles','student')));
+ await assertSucceeds(getDoc(membership(student)));
+ await assertSucceeds(updateDoc(membership(owner),{active:true,role:'teacher',updatedAt:serverTimestamp()}));
+ await assertSucceeds(getDoc(doc(student,'durusiPilotProfiles','student')));
+ const noClaim=env.authenticatedContext('student',{email_verified:true}).firestore();
+ await assertSucceeds(getDoc(doc(noClaim,'durusiPilotProfiles','student')));
  for(const d of [other,teacher,guardian,owner,anon])await assertFails(getDoc(doc(d,'durusiPilotProfiles','student')));
  await assertFails(setDoc(doc(student,'durusiPilotProfiles','student'),{role:'super_admin'}));
  await assertFails(setDoc(doc(owner,'students','any'),{name:'Forbidden'}));

@@ -1,5 +1,6 @@
 import {getClient,hint,logout,cloudConfigured} from './cloud-client.mjs';
-import {readRole,roleLabel} from './cloud-roles.mjs';
+import {roleLabel} from './cloud-roles.mjs';
+import {effectiveRole} from './cloud-membership.mjs';
 const byId=id=>document.getElementById(id);
 const status=(message,error=false)=>{byId('status').textContent=message;byId('status').dataset.error=String(error)};
 let busy=false;
@@ -21,7 +22,7 @@ function fail(e){status(messages[e?.code]||'تعذرت العملية. تحقق 
 byId('cloud-login').addEventListener('submit',async e=>{
  e.preventDefault();if(busy||!cloudConfigured)return;setBusy(true);status('جارٍ التحقق...');
  const email=byId('email').value.trim(),password=byId('password').value;
- try{const {a,auth}=await getClient();const result=await a.signInWithEmailAndPassword(auth,email,password);const token=await a.getIdTokenResult(result.user,true);const role=readRole(token.claims);hint(true);byId('cloud-role').textContent=roleLabel(role);byId('owner-panel').hidden=role!=='super_admin';byId('identity').textContent=result.user.email||'حساب Firebase';byId('login-panel').hidden=true;byId('signed-in').hidden=false;status('تم تسجيل الدخول التجريبي بنجاح.')}
+ try{const {a,auth,instance}=await getClient();const result=await a.signInWithEmailAndPassword(auth,email,password);const token=await a.getIdTokenResult(result.user,true);const role=await effectiveRole(token.claims,result.user,instance);hint(true);byId('cloud-role').textContent=roleLabel(role);byId('owner-panel').hidden=role!=='super_admin';byId('identity').textContent=result.user.email||'حساب Firebase';byId('login-panel').hidden=true;byId('signed-in').hidden=false;status('تم تسجيل الدخول التجريبي بنجاح.')}
  catch(e){try{await logout()}catch(_){}byId('owner-panel').hidden=true;byId('cloud-role').textContent='';fail(e)}finally{byId('password').value='';setBusy(false)}
 });
 byId('reset-password').addEventListener('click',async()=>{
@@ -36,4 +37,4 @@ byId('logout').addEventListener('click',async()=>{
 // Restore only a real Firebase session; the hint is not an authorization decision.
 if(!cloudConfigured){hint(false);setBusy(false);byId('email').disabled=true;byId('password').disabled=true;status(messages['durusi/cloud-not-configured'],true)}
 else {byId('email').disabled=false;byId('password').disabled=false;setBusy(false);status('أدخل بيانات الحساب التجريبي الذي أنشأه المسؤول.')}
-if(cloudConfigured&&hint()){(async()=>{setBusy(true);try{const {a,auth}=await getClient();const u=auth.currentUser;if(!u){hint(false);return}const t=await a.getIdTokenResult(u,true);const role=readRole(t.claims);byId('identity').textContent=u.email||'حساب Firebase';byId('cloud-role').textContent=roleLabel(role);byId('owner-panel').hidden=role!=='super_admin';byId('login-panel').hidden=true;byId('signed-in').hidden=false;status('جلسة Firebase الحالية')}catch(e){fail(e)}finally{setBusy(false)}})()}
+if(cloudConfigured&&hint()){(async()=>{setBusy(true);try{const {a,auth,instance}=await getClient();const u=auth.currentUser;if(!u){hint(false);return}const t=await a.getIdTokenResult(u,true);const role=await effectiveRole(t.claims,u,instance);byId('identity').textContent=u.email||'حساب Firebase';byId('cloud-role').textContent=roleLabel(role);byId('owner-panel').hidden=role!=='super_admin';byId('login-panel').hidden=true;byId('signed-in').hidden=false;status('جلسة Firebase الحالية')}catch(e){fail(e)}finally{setBusy(false)}})()}

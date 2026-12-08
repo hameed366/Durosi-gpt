@@ -21,15 +21,17 @@ export async function getIdTokenResult(u){return {claims:{durusiRole:u.role,emai
 export async function signOut(){sessionStorage.removeItem(KEY)}
 export async function sendPasswordResetEmail(){}
 """
-STORE="""let records=[];let next=0;
+STORE="""const read=()=>JSON.parse(sessionStorage.getItem('mock-durusi-db')||'{}');const write=v=>sessionStorage.setItem('mock-durusi-db',JSON.stringify(v));let next=0;
 export const getFirestore=()=>({});
 export const collection=(db,name)=>name;
-export const doc=(db,name,id)=>id;
+export const doc=(db,name,id)=>({name,id});
 export const orderBy=()=>({});export const limit=()=>({});export const query=(...a)=>a;
 export const serverTimestamp=()=>Date.now();
-export async function getDocsFromServer(){return {docs:records.map(({id,...data})=>({id,data:()=>data}))}}
-export async function addDoc(c,data){records.push({...data,id:String(++next)})}
-export async function updateDoc(id,fields){const r=records.find(d=>d.id===id);if(!r)throw new Error("missing");Object.assign(r,fields)}
+export async function getDocsFromServer(q){return {docs:Object.entries(read()[q[0]]||{}).map(([id,data])=>({id,data:()=>data}))}}
+export async function getDocFromServer(ref){const d=read()[ref.name]?.[ref.id];return {exists:()=>!!d,data:()=>d}}
+export async function setDoc(ref,data){const all=read();(all[ref.name]||={})[ref.id]=data;write(all)}
+export async function addDoc(c,data){const id=String(Date.now())+'-'+(++next);await setDoc({name:c,id},data)}
+export async function updateDoc(ref,fields){const all=read();const row=all[ref.name]?.[ref.id];if(!row)throw new Error('missing');Object.assign(row,fields);write(all)}
 """
 async def main():
  async with async_playwright() as p:
@@ -80,6 +82,17 @@ async def main():
       await pg.get_by_role('button',name='أرشفة',exact=True).click()
       await pg.get_by_role('button',name='استعادة المسودة',exact=True).wait_for()
       assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+      await pg.locator('#member-uid').fill('student')
+      await pg.locator('#member-role').select_option('student')
+      await pg.locator('#member-confirm').check()
+      await pg.locator('#member-save').click()
+      await pg.locator('#member-list .draft-row').wait_for()
+      assert 'الطالب' in await pg.locator('#member-list').inner_text()
+      pg.on('dialog', lambda d: d.accept())
+      await pg.get_by_role('button',name='تعليق العضوية',exact=True).click()
+      await pg.get_by_role('button',name='استعادة العضوية',exact=True).wait_for()
+      await pg.get_by_role('button',name='استعادة العضوية',exact=True).click()
+      await pg.get_by_role('button',name='تعليق العضوية',exact=True).wait_for()
       await pg.locator('a[href="cloud-account.html"]').click()
       await pg.locator('#signed-in').wait_for()
       await pg.locator('a[href="index.html"]').click()
@@ -90,6 +103,7 @@ async def main():
       await pg.locator('a[href="cloud-account.html"]').click()
       await pg.locator('#login-panel').wait_for()
      else:
+      assert 'الطالب' in await pg.locator('#cloud-role').inner_text()
       await pg.goto(URL+'admin.html')
       await pg.wait_for_function("document.getElementById('admin-status').dataset.error==='true'")
       assert await pg.locator('#admin-panel').is_hidden()

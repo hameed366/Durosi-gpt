@@ -1,8 +1,8 @@
 import {getClient,hint,logout} from './cloud-client.mjs';
-import {readRole} from './cloud-roles.mjs';
+import {readRole,roleLabel} from './cloud-roles.mjs';
 const $=id=>document.getElementById(id);
 const status=(s,error=false)=>{$('admin-status').textContent=s;$('admin-status').dataset.error=String(error)};
-let api,db,user,editing=null,items=[],busy=false,sessionOK=false;
+let api,db,user,editing=null,items=[],members=[],busy=false,sessionOK=false;
 function lock(v){busy=v;for(const b of document.querySelectorAll('#admin-panel button,#admin-panel input,#admin-panel select'))b.disabled=v}
 function clear(){editing=null;$('draft-form').reset();$('editor-title').textContent='مسودة جديدة';$('cancel-edit').hidden=true}
 function button(label,action){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',action);return b}
@@ -13,7 +13,7 @@ async function verify(){
  if(t.claims.email_verified!==true||readRole(t.claims)!=='super_admin')throw new Error('denied');
  user=u;return u;
 }
-function deny(){sessionOK=false;items=[];$('draft-list').replaceChildren();clear();$('admin-panel').hidden=true;status('الدخول مخصص للمدير العام الموثق. عد إلى صفحة الحساب.',true)}
+function deny(){sessionOK=false;items=[];members=[];$('draft-list').replaceChildren();$('member-list').replaceChildren();$('member-form').reset();clear();$('admin-panel').hidden=true;status('الدخول مخصص للمدير العام الموثق. عد إلى صفحة الحساب.',true)}
 function render(){
  const list=$('draft-list');list.replaceChildren();
  $('draft-count').textContent='عدد السجلات المعروضة: '+new Intl.NumberFormat('ar-KW-u-nu-arab').format(items.length)+' (حتى ٥٠)';
@@ -27,17 +27,44 @@ function render(){
   row.append(title,desc,controls);list.append(row);
  }
 }
+function renderMembers(){
+ const list=$('member-list');list.replaceChildren();
+ $('member-count').textContent='العضويات المعروضة: '+new Intl.NumberFormat('ar-KW-u-nu-arab').format(members.length)+' (حتى ٥٠)';
+ if(!members.length){list.textContent='لا توجد عضويات.';return}
+ for(const m of members){
+  const row=document.createElement('article');row.className='draft-row';
+  const uid=document.createElement('p');uid.dir='ltr';uid.textContent=m.id;
+  const detail=document.createElement('p');detail.textContent=roleLabel(m.role)+' · '+(m.active?'نشطة':'موقوفة');
+  const controls=document.createElement('div');controls.className='toolbar';
+  const role=document.createElement('select');role.setAttribute('aria-label','الدور الجديد '+m.id);
+  for(const v of ['teacher','student','guardian']){const opt=document.createElement('option');opt.value=v;opt.textContent=roleLabel(v);role.append(opt)}role.value=m.role;
+  const update=fields=>mutate(async()=>api.updateDoc(api.doc(db,'durusiMembers',m.id),{...fields,updatedAt:api.serverTimestamp()}));
+  controls.append(role,button('حفظ الدور',()=>{if(role.value!==m.role&&confirm('تأكيد تعديل دور هذه العضوية؟'))update({role:role.value})}),button(m.active?'تعليق العضوية':'استعادة العضوية',()=>{if(confirm('تأكيد تغيير حالة العضوية؟'))update({active:!m.active})}));
+  row.append(uid,detail,controls);list.append(row);
+ }
+}
 async function refresh(){
  const q=api.query(api.collection(db,'durusiAdminDrafts'),api.orderBy('updatedAt','desc'),api.limit(50));
  const snap=await api.getDocsFromServer(q);
  items=snap.docs.map(d=>({...d.data(),id:d.id}));render();
+ const ms=await api.getDocsFromServer(api.query(api.collection(db,'durusiMembers'),api.orderBy('updatedAt','desc'),api.limit(50)));members=ms.docs.map(d=>({...d.data(),id:d.id}));renderMembers();
 }
 function showError(e){
- if(e?.code==='permission-denied'){items=[];$('draft-list').replaceChildren();status('قاعدة البيانات رفضت الوصول؛ قواعد الحماية الجديدة لم تُعتمد أو انتهت الصلاحية. لم يُنشر أي تعديل.',true)}
+ if(e?.code==='permission-denied'){items=[];members=[];$('draft-list').replaceChildren();$('member-list').replaceChildren();status('قاعدة البيانات رفضت الوصول؛ قواعد الحماية الجديدة لم تُعتمد أو انتهت الصلاحية. لم يُنشر أي تعديل.',true)}
  else status('تعذر تأكيد العملية من الخادم. حدّث السجل قبل إعادة المحاولة.',true);
 }
 async function mutate(fn){if(busy||!sessionOK)return;lock(true);try{try{await verify()}catch(e){deny();return}await fn();await refresh();status('تمت العملية وتحديث السجل من الخادم.')}catch(e){showError(e)}finally{lock(false)}}
 $('draft-form').addEventListener('submit',e=>{e.preventDefault();const title=$('draft-title').value.trim(),subject=$('draft-subject').value.trim(),grade=Number($('draft-grade').value);if(!title||!subject||title.length>120||subject.length>80||!Number.isInteger(grade)||grade<6||grade>12){status('تحقق من العنوان والمادة والصف.',true);return}mutate(async()=>{const fields={title,subject,grade,updatedAt:api.serverTimestamp()};if(editing)await api.updateDoc(api.doc(db,'durusiAdminDrafts',editing),fields);else await api.addDoc(api.collection(db,'durusiAdminDrafts'),{...fields,state:'draft',createdBy:user.uid,createdAt:api.serverTimestamp()});clear()})});
+$('member-form').addEventListener('submit',e=>{
+ e.preventDefault();if(!sessionOK||busy)return;
+ const uid=$('member-uid').value.trim(),role=$('member-role').value;
+ if(!/^[A-Za-z0-9_-]{1,128}$/.test(uid)||uid===user.uid||!['teacher','student','guardian'].includes(role)||!$('member-confirm').checked){status('تحقق من المعرّف والدور والتأكيد.',true);return}
+ mutate(async()=>{const ref=api.doc(db,'durusiMembers',uid);
+ const existing=await api.getDocFromServer(ref);if(existing.exists())throw new Error('Membership exists; use existing record.');
+ await api.setDoc(ref,{role,active:true,createdBy:user.uid,createdAt:api.serverTimestamp(),updatedAt:api.serverTimestamp()});
+ $('member-form').reset()});
+});
+$('member-refresh').addEventListener('click',()=>mutate(async()=>{}));
 $('cancel-edit').addEventListener('click',clear);
 $('refresh').addEventListener('click',()=>mutate(async()=>{}));
 $('admin-logout').addEventListener('click',async()=>{if(busy)return;lock(true);try{await logout();deny();location.replace('cloud-account.html')}catch(e){showError(e)}finally{lock(false)}});
