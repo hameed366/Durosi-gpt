@@ -1,6 +1,9 @@
 name: Build iOS Device IPA (unsigned)
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
     paths:
@@ -12,9 +15,13 @@ permissions:
   contents: read
 jobs:
   build:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'chatgpt/durusi-firebase-pilot')
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -63,9 +70,17 @@ jobs:
           mkdir -p Payload
           cp -R "$APP" Payload/App.app
           zip -qry Durusi-unsigned.ipa Payload
+      - name: Record exact build source
+        shell: bash
+        run: |
+          printf 'Experimental build; not production approved\nVersion: ' > BUILD-PROVENANCE.txt
+          node -p "require('./package.json').version" >> BUILD-PROVENANCE.txt
+          git rev-parse HEAD >> BUILD-PROVENANCE.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Durusi-iOS-iPadOS-unsigned-IPA
-          path: Durusi-unsigned.ipa
+          name: Durusi-iOS-iPadOS-unsigned-IPA-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            Durusi-unsigned.ipa
+            BUILD-PROVENANCE.txt
           if-no-files-found: error
 # Recovered project: trigger CI builds after restoration.

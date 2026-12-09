@@ -1,0 +1,125 @@
+// Proposed Durusi pilot rules. Verify in the emulator before owner-authorized publication.
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function verified() {
+   return request.auth != null && request.auth.token.email_verified == true;
+  }
+  function owner() {
+   return verified() && request.auth.token.get('durusiRole','') == 'super_admin';
+  }
+  function recognized() {
+   return verified() && (owner() ||
+    (exists(/databases/$(database)/documents/durusiMembers/$(request.auth.uid))
+    && get(/databases/$(database)/documents/durusiMembers/$(request.auth.uid)).data.active == true
+    && get(/databases/$(database)/documents/durusiMembers/$(request.auth.uid)).data.role in ['teacher','student']));
+  }
+  function activeRole(uid,role) {
+   return exists(/databases/$(database)/documents/durusiMembers/$(uid))
+    && get(/databases/$(database)/documents/durusiMembers/$(uid)).data.active == true
+    && get(/databases/$(database)/documents/durusiMembers/$(uid)).data.role == role;
+  }
+  function ownLink(d) {
+   return verified() && d.active == true &&
+    ((d.teacherUid == request.auth.uid && activeRole(request.auth.uid,'teacher'))
+    || (d.studentUid == request.auth.uid && activeRole(request.auth.uid,'student')));
+  }
+  function validLink(id,d) {
+   return d.keys().hasAll(['teacherUid','studentUid','active','createdBy','createdAt','updatedAt'])
+    && d.keys().hasOnly(['teacherUid','studentUid','active','createdBy','createdAt','updatedAt'])
+    && d.teacherUid is string && d.studentUid is string
+    && d.teacherUid.matches('^[A-Za-z0-9_-]{1,128}$')
+    && d.studentUid.matches('^[A-Za-z0-9_-]{1,128}$')
+    && d.teacherUid != d.studentUid && id == d.teacherUid+'~'+d.studentUid
+    && d.active is bool && d.createdBy is string && d.createdAt is timestamp && d.updatedAt is timestamp;
+  }
+  match /durusiAssignments/{id} {
+   allow get: if owner() || ownLink(resource.data);
+   allow list: if request.query.limit != null && request.query.limit <= 50 && (owner() || ownLink(resource.data));
+   allow create: if owner() && validLink(id,request.resource.data)
+    && request.resource.data.active == true
+    && activeRole(request.resource.data.teacherUid,'teacher') && activeRole(request.resource.data.studentUid,'student')
+    && request.resource.data.createdBy == request.auth.uid
+    && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+   allow update: if owner() && validLink(id,request.resource.data)
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active','updatedAt'])
+    && (!request.resource.data.active || (activeRole(request.resource.data.teacherUid,'teacher') && activeRole(request.resource.data.studentUid,'student')))
+    && request.resource.data.updatedAt == request.time;
+   allow delete: if false;
+  }
+  function validMember(d) {
+   return d.keys().hasAll(['role','active','createdBy','createdAt','updatedAt'])
+    && d.keys().hasOnly(['role','active','createdBy','createdAt','updatedAt'])
+    && d.role in ['teacher','student'] && d.active is bool
+    && d.createdBy is string && d.createdAt is timestamp && d.updatedAt is timestamp;
+  }
+  match /durusiMembers/{uid} {
+   allow get: if owner() || (verified() && request.auth.uid == uid);
+   allow list: if owner() && request.query.limit != null && request.query.limit <= 50;
+   allow create: if owner() && uid != request.auth.uid && uid.matches('^[A-Za-z0-9_-]{1,128}$')
+    && validMember(request.resource.data) && request.resource.data.active == true
+    && request.resource.data.createdBy == request.auth.uid
+    && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+   allow update: if owner() && uid != request.auth.uid && validMember(request.resource.data)
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','active','updatedAt'])
+    && request.resource.data.updatedAt == request.time;
+   allow delete: if false;
+  }
+  function validDraft(d) {
+   return d.keys().hasAll(['title','grade','subject','state','createdBy','createdAt','updatedAt'])
+    && d.keys().hasOnly(['title','grade','subject','state','createdBy','createdAt','updatedAt'])
+    && d.title is string && d.title.size() > 0 && d.title.size() <= 120
+    && d.grade is int && d.grade >= 6 && d.grade <= 12
+    && d.subject is string && d.subject.size() > 0 && d.subject.size() <= 80
+    && d.state in ['draft','archived']
+    && d.createdBy is string && d.createdAt is timestamp && d.updatedAt is timestamp;
+  }
+  match /durusiPilotProfiles/{uid} {
+   allow get: if recognized() && request.auth.uid == uid;
+   allow list, create, update, delete: if false;
+  }
+  match /durusiAdminDrafts/{id} {
+   allow get: if owner();
+   allow list: if owner() && request.query.limit != null && request.query.limit <= 50;
+   allow create: if owner() && validDraft(request.resource.data)
+    && request.resource.data.createdBy == request.auth.uid
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time
+    && request.resource.data.state == 'draft';
+   allow update: if owner() && validDraft(request.resource.data)
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','subject','grade','state','updatedAt'])
+    && request.resource.data.updatedAt == request.time;
+   allow delete: if false;
+  }
+  function teacherOwn(d) {
+   return verified() && d.teacherUid == request.auth.uid && activeRole(request.auth.uid,'teacher');
+  }
+  function validLesson(d) {
+   return d.keys().hasAll(['teacherUid','title','subject','grade','unit','summary','state','createdAt','updatedAt'])
+    && d.keys().hasOnly(['teacherUid','title','subject','grade','unit','summary','state','createdAt','updatedAt'])
+    && d.teacherUid is string
+    && d.title is string && d.title.size() > 0 && d.title.size() <= 120
+    && d.subject is string && d.subject.size() > 0 && d.subject.size() <= 80
+    && d.grade is int && d.grade >= 6 && d.grade <= 12
+    && d.unit is string && d.unit.size() > 0 && d.unit.size() <= 100
+    && d.summary is string && d.summary.size() <= 2000
+    && d.state in ['draft','submitted','approved','rejected']
+    && d.createdAt is timestamp && d.updatedAt is timestamp;
+  }
+  match /durusiTeacherLessons/{id} {
+   allow get: if owner() || teacherOwn(resource.data);
+   allow list: if request.query.limit != null && request.query.limit <= 50 && (owner() || teacherOwn(resource.data));
+   allow create: if teacherOwn(request.resource.data) && validLesson(request.resource.data)
+    && request.resource.data.state == 'draft' && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time;
+   allow update: if validLesson(request.resource.data) && request.resource.data.updatedAt == request.time
+    && ((teacherOwn(resource.data) && teacherOwn(request.resource.data)
+      && resource.data.state in ['draft','rejected'] && request.resource.data.state in ['draft','submitted']
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','subject','grade','unit','summary','state','updatedAt']))
+     || (owner() && resource.data.state == 'submitted' && request.resource.data.state in ['approved','rejected']
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','updatedAt'])));
+   allow delete: if false;
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}

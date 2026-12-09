@@ -25,6 +25,11 @@ assert.ok(!html.includes("SITE+'player.html'"), 'missing player.html referenced'
 const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
 for (const [,code] of scripts) { if (code.trim()) new (await import('node:vm')).Script(code); }
 new (await import('node:vm')).Script(sw);
+for(const file of ['cloud-account.html','cloud-account.mjs','firebase-config.mjs']) assert.ok(read(file).length>0,`${file} missing`);
+const {firebaseConfig,dedicatedProjectId}=await import('../www/firebase-config.mjs');
+const {validDedicatedConfig}=await import('../www/cloud-project.mjs');
+assert.ok((firebaseConfig===null&&dedicatedProjectId===null)||validDedicatedConfig(firebaseConfig,dedicatedProjectId),'Firebase must be disabled or configured for a dedicated project');
+assert.ok(!read('firebase-config.mjs').includes('durusi-8ad89'),'Shared Firebase project must never be configured');
 assert.ok(html.includes('data-skin="pro"')&&html.includes('data-skin="pro-night"'),'Pro skins missing');
 console.log(`PASS: ${scripts.length} inline scripts, PWA assets, 7 themes, storage compatibility, offline content`);
 console.warn('NOTICE: teacher PIN is client-side; do not use as secure authentication.');

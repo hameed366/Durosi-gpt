@@ -1,0 +1,62 @@
+{
+  "version": "1.4.0",
+  "fingerprint": null,
+  "gates": [
+    {
+      "id": "functions_math",
+      "title": "Functions, account flows, math correctness",
+      "status": "BLOCKED",
+      "detail": "Teacher proposal studio and admin review implemented; no real publishing, paid media, grades, actual login or live deployment yet.",
+      "evidence": []
+    },
+    {
+      "id": "feature_preservation",
+      "title": "No feature removed",
+      "status": "UNTESTED",
+      "detail": "Official engine feature snapshot comparison not yet run.",
+      "evidence": []
+    },
+    {
+      "id": "design_quality",
+      "title": "Distinct design, contrast, visual review",
+      "status": "UNTESTED",
+      "detail": "No complete visual-critic review on current commit.",
+      "evidence": []
+    },
+    {
+      "id": "arabic_english",
+      "title": "Arabic and English, notation",
+      "status": "FAIL",
+      "detail": "English UI not implemented. Arabic RTL present.",
+      "evidence": []
+    },
+    {
+      "id": "devices",
+      "title": "Phone, iPad, split view, desktop and real-device evidence",
+      "status": "UNTESTED",
+      "detail": "Existing emulated tests are not physical devices; same-commit native builds and live parity pending.",
+      "evidence": []
+    },
+    {
+      "id": "accessibility",
+      "title": "Static, axe, keyboard, touch targets",
+      "status": "UNTESTED",
+      "detail": "Full accessibility audit not performed.",
+      "evidence": []
+    },
+    {
+      "id": "performance_security",
+      "title": "Performance, security, privacy, offline",
+      "status": "BLOCKED",
+      "detail": "Assignment emulator tests passed on previous head. New teacher proposal rules and UI tests pending. Production remains deny-all; test dependency audit open.",
+      "evidence": []
+    },
+    {
+      "id": "release_verification",
+      "title": "Fresh official engine READY, same-commit builds and owner approval",
+      "status": "BLOCKED",
+      "detail": "Private engine execution requires authorized checkout; PWA previous publish failed; current version not approved.",
+      "evidence": []
+    }
+  ]
+}

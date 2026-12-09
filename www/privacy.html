@@ -2,37 +2,37 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#081329">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#344E3C">
 <title>سياسة الخصوصية – دروسي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(100% 50% at 90% 0%,#1b3150 0%,transparent 60%),#081329;color:#f6f3eb;font-family:"Tajawal",system-ui,sans-serif;line-height:1.9}
-main{max-width:720px;margin:0 auto;padding:32px max(20px,env(safe-area-inset-right)) 48px max(20px,env(safe-area-inset-left))}
-h1{font-size:27px;margin:0 0 4px;color:#f3dfad}h2{font-size:18px;margin:28px 0 6px;color:#e5c77e}
-.muted{color:#aab7ca}.panel{padding:16px 18px;margin:12px 0;border:1px solid #2a3e5f;border-radius:18px;background:#101f39}
-a{color:#e5c77e}.back{display:inline-flex;align-items:center;gap:6px;margin-bottom:20px;padding:9px 16px;border-radius:14px;background:#172b4b;border:1px solid #2a3e5f;color:#f6f3eb;text-decoration:none;font-weight:700}
+:root{color-scheme:light}*{box-sizing:border-box}
+body{margin:0;background:#F7F5EF;color:#252B26;font-family:"Tajawal",system-ui,sans-serif;line-height:1.9}
+main{max-width:720px;margin:0 auto;padding:max(32px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+h1{font-size:27px;margin:0 0 4px;color:#344E3C}h2{font-size:18px;margin:28px 0 6px;color:#85502F}
+.muted{color:#575F55}.panel{padding:16px 18px;margin:12px 0;border:1px solid #D4D9CD;border-radius:18px;background:#FFFEFA}
+a{color:#85502F}.back{display:inline-flex;align-items:center;gap:6px;margin-bottom:20px;padding:9px 16px;border-radius:14px;background:#E5EBDD;border:1px solid #D4D9CD;color:#252B26;text-decoration:none;font-weight:700}
 </style>
 </head>
 <body><main>
 <a class="back" href="./">← رجوع إلى دروسي</a>
 <h1>سياسة الخصوصية لتطبيق «دروسي»</h1>
 <p class="muted">آخر تحديث: 17 نوفمبر 2026</p>
-<div class="panel">توضح هذه الصفحة طريقة تعامل النسخة الحالية من «دروسي» مع البيانات. التطبيق في وضعه الحالي لا يتضمن نظام حسابات أو قاعدة بيانات سحابية.</div>
+<div class="panel">توضح هذه الصفحة طريقة تعامل النسخة الحالية من «دروسي» مع البيانات. توجد تجربة اختيارية لتسجيل الدخول عبر Firebase، منفصلة عن البيانات الدراسية المحلية. لا توجد سجلات دراسية للطلاب في هذا الإصدار. بعد اعتماد القواعد تُحفظ عضويات الحسابات بمعرّف UID والدور وحالة العضوية وتواريخ الإدارة، دون كلمات المرور أو أسماء الطلاب. تُتاح مسودات المحتوى للمدير فقط بعد اعتماد قواعد Firestore، ولا تشمل بيانات الطلاب.</div>
 <h2>البيانات المحفوظة على الجهاز</h2>
 <p>يحفظ التطبيق محليًا في متصفح جهازك الاسم والصف الدراسي وتقدم الدروس والعناصر المحفوظة وجدول المذاكرة وأي تعديلات تجريها في وضع المعلم. لا تُرسل هذه البيانات المحلية إلى خادم التطبيق في النسخة الحالية. وقد تُفقد عند مسح بيانات المتصفح أو حذف التطبيق؛ لذلك احتفظ بنسخة احتياطية من بياناتك عند توفر خيار التصدير.</p>
 <h2>المحتوى المنشور</h2>
 <p>قد يحمّل التطبيق ملف المحتوى العام <code>content.json</code> من موقع الاستضافة لعرض تحديثات الدروس وبيانات المعلمين. هذا الملف مخصص للمحتوى التعليمي العام وليس لتخزين بيانات الطالب الشخصية.</p>
-<h2>الخدمات الخارجية</h2>
+<h2>الحساب السحابي التجريبي</h2><p>عند اختيار تسجيل الدخول، يعالج Firebase Authentication بريد الحساب وبيانات المصادقة لإنشاء جلسة. يمكن إنهاؤها بزر تسجيل الخروج. لا ترسل التجربة الملاحظات أو النتائج الدراسية إلى Firebase. لا تُفعّل Analytics. بعد اعتماد القواعد، تُحفظ عضويات الأدوار وروابط المعلم والطالب بمعرّفات الحسابات وحالتها فقط، وتظل السجلات الدراسية غير متاحة سحابيًا.</p><h2>الخدمات الخارجية</h2>
 <p>قد يتصل التطبيق بخدمة Google Fonts لتحميل الخطوط، وبخدمات YouTube أو Vimeo أو Google Drive عند فتح فيديو أو ملف مرتبط بدرس. عند استخدام هذه الخدمات، قد تتلقى تلك الجهات بيانات الاتصال التقنية وفق سياساتها الخاصة.</p>
 <h2>التخزين والعمل دون اتصال</h2>
 <p>عند تشغيل التطبيق من موقع يدعم HTTPS، قد تُخزّن ملفات تشغيل أساسية مؤقتًا على الجهاز عبر Service Worker لتحسين سرعة الفتح ودعم بعض وظائف العرض دون اتصال. لا يعني ذلك وجود مزامنة سحابية.</p>
 <h2>وضع المعلم</h2>
 <p>رمز الدخول الحالي لوضع المعلم موجود داخل ملفات التطبيق، ولذلك لا يُعد وسيلة مصادقة آمنة أو مناسبة لحماية محتوى سري. لا تستخدم هذا الوضع لمنح صلاحيات حساسة قبل إضافة نظام حسابات وصلاحيات آمن من جهة الخادم.</p>
 <h2>الأطفال</h2>
-<p>التطبيق موجّه للاستخدام التعليمي. لا يتضمن الإصدار الحالي جمعًا مركزيًا لبيانات الطلاب أو إنشاء حسابات لهم.</p>
+<p>التطبيق موجّه للاستخدام التعليمي. لا يتضمن الإصدار الحالي جمعًا مركزيًا لبيانات الطلاب أو إنشاء حسابات لهم. الحساب التجريبي مخصص لمسؤول بالغ.</p>
 <h2>التواصل</h2>
 <p>لم يُضف عنوان تواصل رسمي إلى هذه النسخة بعد. ينبغي إضافة بريد الجهة المسؤولة قبل النشر العام.</p>
 </main></body></html>

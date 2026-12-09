@@ -11,6 +11,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -20,10 +23,48 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium webkit
-      - run: python tests/studio_smoke.py
+      - run: npm run test:e2e
+      - run: npm run build
+      - run: npm run release:audit
+      - name: Package experimental web build
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'chatgpt/durusi-firebase-pilot'
+        run: |
+          printf 'Experimental web build; not published\nVersion: ' > dist/BUILD-PROVENANCE.txt
+          node -p "require('./package.json').version" >> dist/BUILD-PROVENANCE.txt
+          git rev-parse HEAD >> dist/BUILD-PROVENANCE.txt
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'chatgpt/durusi-firebase-pilot'
+        with:
+          name: Durusi-Web-preview-${{ github.event.pull_request.head.sha }}
+          path: dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: durusi-release-audit
+          path: reports/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: durusi-ui-screenshots
           path: tests/out/
           if-no-files-found: ignore
+
+  firestore-rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install --no-save --package-lock=false firebase@11.6.1 @firebase/rules-unit-testing@4.0.1 firebase-tools@14.12.1
+      - run: npm run test:rules
