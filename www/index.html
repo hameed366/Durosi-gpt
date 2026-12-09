@@ -586,6 +586,18 @@ function vSubject(){
   ${S.teacher?`<div class="tools"><button class="ghost" data-act="addL" data-u="${u.id}">+ درس</button><button class="ghost" data-act="renU" data-u="${u.id}">إعادة تسمية</button><button class="ghost danger" data-act="delU" data-u="${u.id}">${V.confirm==='u'+u.id?'اضغط للتأكيد':'حذف الوحدة'}</button></div>`:''}`:''}</div>`}).join(''):`<div class="empty">لا توجد وحدات في هذا الفصل${S.teacher?' – أضف وحدة من الزر أعلاه':''}</div>`}`;
 }
 function lessonActs(){const done=isDone(V.lesson),mk=!!S.marks[S.grade+'|'+V.lesson];return `<button class="btn ${done?'okb':'primary'}" data-act="done">${ic('check')} ${done?'تم الإنهاء':'تحديد كمكتمل'}</button><button class="btn" data-act="mark">${ic('mark')} ${mk?'محفوظ في مرجعك':'حفظ في مرجعك'}</button>`}
+function refreshLessonActs(){
+ const root=document.getElementById('lact');
+ if(!root){render();return}
+ const done=isDone(V.lesson),mk=!!S.marks[S.grade+'|'+V.lesson];
+ const a=root.querySelector('[data-act="done"]'),b=root.querySelector('[data-act="mark"]');
+ if(!a||!b){render();return}
+ a.className='btn '+(done?'okb':'primary');
+ for(const [button,label] of [[a,done?'تم الإنهاء':'تحديد كمكتمل'],[b,mk?'محفوظ في مرجعك':'حفظ في مرجعك']]){
+  for(const node of [...button.childNodes])if(node.nodeType===3)node.remove();
+  button.append(document.createTextNode(' '+label));
+ }
+}
 function vLesson(){
  const sid=V.subj,s=SUBJ[sid],f=findLesson(sid,V.lesson); if(!f){V.view='subject';return vSubject()}
  const l=f.lesson,u=f.unit,done=isDone(l.id),mk=!!S.marks[S.grade+'|'+l.id];
@@ -738,8 +750,8 @@ document.addEventListener('click',e=>{
   case 'sem':V.sem=+el.dataset.v;V.open=null;render();break;
   case 'unit':V.open=V.open===el.dataset.id?null:el.dataset.id;V.confirm=null;render();break;
   case 'lesson':{const s=el.dataset.s,id=el.dataset.id;const f=findLesson(s,id);if(!f)return;if(V.view==='library')V.prevView='library';S.last={grade:S.grade,subj:s,id};save();go('lesson',{subj:s,lesson:id,sem:f?f.sem:V.sem,open:f?f.unit.id:V.open});break}
-  case 'done':{const k=S.grade+'|'+V.lesson;if(S.done[k])delete S.done[k];else{S.done[k]=1;burst(e.clientX,e.clientY,40);toast('أحسنت! تم تسجيل الدرس كمكتمل ✦')}save();const la=document.getElementById('lact');if(la)la.innerHTML=lessonActs();else render();break}
-  case 'mark':{const k=S.grade+'|'+V.lesson;if(S.marks[k])delete S.marks[k];else{S.marks[k]=1;toast('تم الحفظ في مرجعك')}save();const la2=document.getElementById('lact');if(la2)la2.innerHTML=lessonActs();else render();break}
+  case 'done':{const k=S.grade+'|'+V.lesson;if(S.done[k])delete S.done[k];else{S.done[k]=1;burst(e.clientX,e.clientY,40);toast('أحسنت! تم تسجيل الدرس كمكتمل ✦')}save();refreshLessonActs();break}
+  case 'mark':{const k=S.grade+'|'+V.lesson;if(S.marks[k])delete S.marks[k];else{S.marks[k]=1;toast('تم الحفظ في مرجعك')}save();refreshLessonActs();break}
   case 'notes':notesSheet();break;
   case 'marks':marksSheet();break;
   case 'quiz':case 'quizRe':V.quiz={i:0,score:0,pick:null};quizSheet();break;
